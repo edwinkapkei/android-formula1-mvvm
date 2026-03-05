@@ -12,7 +12,5 @@ data class ConstructorStanding(
     @SerialName("position")
     val position: String,
     @SerialName("positionText")
-    val positionText: String,
-    @SerialName("wins")
-    val wins: String
+    val positionText: String
 )

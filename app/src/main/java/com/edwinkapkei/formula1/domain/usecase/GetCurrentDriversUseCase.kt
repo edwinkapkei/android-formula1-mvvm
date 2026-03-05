@@ -27,12 +27,10 @@ class GetCurrentDriversUseCase(
                         driverList.add(
                             DriverAndImage(
                                 DriverStanding(
-                                    constructors = emptyList(),
                                     driver = driver,
                                     points = "0",
                                     position = "0",
-                                    positionText = "0",
-                                    wins = "0"
+                                    positionText = "0"
                                 ),
                                 driverPhotos[driver.driverId] ?: ""
                             )

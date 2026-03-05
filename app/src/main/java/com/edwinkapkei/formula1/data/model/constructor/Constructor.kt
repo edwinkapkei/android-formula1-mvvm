@@ -8,9 +8,5 @@ data class Constructor(
     @SerialName("constructorId")
     val constructorId: String,
     @SerialName("name")
-    val name: String,
-    @SerialName("nationality")
-    val nationality: String,
-    @SerialName("url")
-    val url: String
+    val name: String
 )

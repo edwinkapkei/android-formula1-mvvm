@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.edwinkapkei.formula1.R
-import com.edwinkapkei.formula1.data.model.constructor.Constructor
 import com.edwinkapkei.formula1.data.model.driver.Driver
 import com.edwinkapkei.formula1.data.model.driver.DriverAndImage
 import com.edwinkapkei.formula1.data.model.driver.DriverStanding
@@ -126,55 +125,27 @@ fun getSampleDrivers(): List<DriverAndImage> {
     return listOf(
         DriverAndImage(
             driverStanding = DriverStanding(
-                constructors = listOf(
-                    Constructor(
-                        constructorId = "red_bull",
-                        name = "Red Bull Racing",
-                        nationality = "Austrian",
-                        url = "https://en.wikipedia.org/wiki/Red_Bull_Racing"
-                    )
-                ),
                 driver = Driver(
-                    code = "VER",
-                    dateOfBirth = "1997-09-30",
                     driverId = "max_verstappen",
                     familyName = "Verstappen",
-                    givenName = "Max",
-                    nationality = "Dutch",
-                    permanentNumber = "33",
-                    url = "https://en.wikipedia.org/wiki/Max_Verstappen"
+                    givenName = "Max"
                 ),
                 points = "454",
                 position = "1",
-                positionText = "1",
-                wins = "15"
+                positionText = "1"
             ),
             driverImageUrl = "https://example.com/verstappen.png"
         ),
         DriverAndImage(
             driverStanding = DriverStanding(
-                constructors = listOf(
-                    Constructor(
-                        constructorId = "mercedes",
-                        name = "Mercedes",
-                        nationality = "German",
-                        url = "https://en.wikipedia.org/wiki/Mercedes-Benz_in_Formula_One"
-                    )
-                ),
                 driver = Driver(
-                    code = "HAM",
-                    dateOfBirth = "1985-01-07",
                     driverId = "hamilton",
                     familyName = "Hamilton",
-                    givenName = "Lewis",
-                    nationality = "British",
-                    permanentNumber = "44",
-                    url = "https://en.wikipedia.org/wiki/Lewis_Hamilton"
+                    givenName = "Lewis"
                 ),
                 points = "240",
                 position = "2",
-                positionText = "2",
-                wins = "0"
+                positionText = "2"
             ),
             driverImageUrl = "https://example.com/hamilton.png"
         )
