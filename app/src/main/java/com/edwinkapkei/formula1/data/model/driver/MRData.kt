@@ -12,7 +12,9 @@ data class MRData(
     @SerialName("series")
     val series: String,
     @SerialName("StandingsTable")
-    val standingsTable: StandingsTable,
+    val standingsTable: StandingsTable? = null,
+    @SerialName("DriverTable")
+    val driverTable: DriverTable? = null,
     @SerialName("total")
     val total: String,
     @SerialName("url")

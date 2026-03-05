@@ -9,5 +9,7 @@ interface F1RemoteDataSource {
 
     suspend fun getCurrentDrivers(year: String): DriversResponse
 
+    suspend fun getDrivers(year: String): DriversResponse
+
     suspend fun getCurrentConstructors(year: String): ConstructorsResponse
 }

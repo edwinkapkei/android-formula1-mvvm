@@ -10,6 +10,8 @@ interface MainRepository {
 
     suspend fun getCurrentDrivers(year: String): RequestState<DriversResponse>
 
+    suspend fun getDrivers(year: String): RequestState<DriversResponse>
+
     suspend fun getCurrentConstructors(year: String): RequestState<ConstructorsResponse>
 
     suspend fun getDriverPhotos(): Map<String, String>

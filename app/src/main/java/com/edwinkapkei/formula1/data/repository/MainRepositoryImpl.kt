@@ -24,6 +24,12 @@ class MainRepositoryImpl(
         }
     }
 
+    override suspend fun getDrivers(year: String): RequestState<DriversResponse> {
+        return RequestState.safeApiCall {
+            f1RemoteDataSource.getDrivers(year)
+        }
+    }
+
     override suspend fun getCurrentConstructors(year: String): RequestState<ConstructorsResponse> {
         return RequestState.safeApiCall {
             f1RemoteDataSource.getCurrentConstructors(year)

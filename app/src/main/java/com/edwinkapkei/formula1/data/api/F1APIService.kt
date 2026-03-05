@@ -16,6 +16,10 @@ class F1APIService(private val client: HttpClient) {
         return client.get("f1/$year/driverstandings/?format=json").body()
     }
 
+    suspend fun getDrivers(year: String): DriversResponse {
+        return client.get("f1/$year/drivers/?format=json").body()
+    }
+
     suspend fun getCurrentConstructors(year: String): ConstructorsResponse {
         return client.get("f1/$year/constructorstandings/?format=json").body()
     }

@@ -17,6 +17,10 @@ class F1RemoteDataSourceImpl(
         return f1APIService.getCurrentDrivers(year)
     }
 
+    override suspend fun getDrivers(year: String): DriversResponse {
+        return f1APIService.getDrivers(year)
+    }
+
     override suspend fun getCurrentConstructors(year: String): ConstructorsResponse {
         return f1APIService.getCurrentConstructors(year)
     }
