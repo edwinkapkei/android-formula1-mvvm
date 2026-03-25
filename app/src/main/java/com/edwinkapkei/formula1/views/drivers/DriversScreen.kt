@@ -1,6 +1,10 @@
 package com.edwinkapkei.formula1.views.drivers
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,8 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -22,7 +29,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -75,39 +85,121 @@ fun DriversScreen(
 @Composable
 fun DriversList(drivers: List<DriverAndImage>) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         itemsIndexed(drivers) { index, driver ->
-            Column {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(text = "${index + 1}", fontWeight = FontWeight.W500, fontSize = 20.sp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(
-                            text = "${driver.driverStanding.driver.givenName} ${driver.driverStanding.driver.familyName}",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = stringResource(R.string.points, driver.driverStanding.points),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                    AsyncImage(
-                        modifier = Modifier.size(80.dp),
-                        model = driver.driverImageUrl,
-                        contentDescription = "driver image",
-                        placeholder = painterResource(R.drawable.racing_helmet_blue)
+            DriverItem(index + 1, driver)
+        }
+    }
+}
+
+@Composable
+fun DriverItem(rank: Int, driverAndImage: DriverAndImage) {
+    val driver = driverAndImage.driverStanding.driver
+    val points = driverAndImage.driverStanding.points
+    
+    val rankBgColor = when (rank) {
+        1 -> Color(0xFFFFD700) // Gold
+        2 -> Color(0xFFC0C0C0) // Silver
+        3 -> Color(0xFFCD7F32) // Bronze
+        else -> MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)
+    }
+
+    val rankTextColor = when (rank) {
+        1 -> Color(0xFF3E2723) // Dark brown for contrast on Gold
+        2 -> Color(0xFF212121) // Dark grey for contrast on Silver
+        3 -> Color.White       // White for contrast on Bronze
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Rank Circle
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(rankBgColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = rank.toString(),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.ExtraBold,
+                        color = rankTextColor
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Driver Info
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = "${driver.givenName} ${driver.familyName}",
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                
+                Spacer(modifier = Modifier.height(4.dp))
+                
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.points, points),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
-                HorizontalDivider(color = Color(0xFFE2E2E2))
+            }
+
+            // Driver Image
+            Box(
+                modifier = Modifier
+                    .size(70.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
+                            )
+                        )
+                    )
+            ) {
+                AsyncImage(
+                    model = driverAndImage.driverImageUrl,
+                    contentDescription = "driver image",
+                    placeholder = painterResource(R.drawable.racing_helmet_blue),
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
             }
         }
     }
@@ -148,6 +240,32 @@ fun getSampleDrivers(): List<DriverAndImage> {
                 positionText = "2"
             ),
             driverImageUrl = "https://example.com/hamilton.png"
+        ),
+        DriverAndImage(
+            driverStanding = DriverStanding(
+                driver = Driver(
+                    driverId = "norris",
+                    familyName = "Norris",
+                    givenName = "Lando"
+                ),
+                points = "200",
+                position = "3",
+                positionText = "3"
+            ),
+            driverImageUrl = "https://example.com/norris.png"
+        ),
+        DriverAndImage(
+            driverStanding = DriverStanding(
+                driver = Driver(
+                    driverId = "leclerc",
+                    familyName = "Leclerc",
+                    givenName = "Charles"
+                ),
+                points = "180",
+                position = "4",
+                positionText = "4"
+            ),
+            driverImageUrl = "https://example.com/leclerc.png"
         )
     )
 }
