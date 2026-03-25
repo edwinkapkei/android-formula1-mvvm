@@ -2,7 +2,6 @@ package com.edwinkapkei.formula1.data.repository.dataSource
 
 object StaticTeamCarImages {
     fun getTeamCarImages(year: String): Map<String, String> {
-
         fun buildUrl(slug: String): String {
             val version = "v1740000001"
             val fallback = "d_common:f1:$year:fallback:car:${year}fallbackcarleft.webp"

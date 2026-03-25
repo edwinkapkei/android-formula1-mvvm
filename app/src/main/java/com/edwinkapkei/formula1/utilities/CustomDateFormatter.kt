@@ -48,11 +48,11 @@ object CustomDateFormatter {
             // F1 API times are usually "HH:mm:ssZ"
             val formatter = DateTimeFormatter.ofPattern("HH:mm:ss'Z'")
             val time = LocalTime.parse(timeString, formatter)
-            
+
             // Convert UTC to system default zone
             val utcDateTime = time.atDate(LocalDate.now()).atZone(ZoneOffset.UTC)
             val localDateTime = utcDateTime.withZoneSameInstant(ZoneId.systemDefault())
-            
+
             localDateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
         } catch (e: Exception) {
             timeString.take(5)
@@ -63,7 +63,7 @@ object CustomDateFormatter {
         return try {
             val date = LocalDate.parse(dateString, DateTimeFormatter.ISO_LOCAL_DATE)
             val now = LocalDateTime.now(ZoneOffset.UTC)
-            
+
             if (timeString != null) {
                 val time = LocalTime.parse(timeString, DateTimeFormatter.ofPattern("HH:mm:ss'Z'"))
                 val raceDateTime = LocalDateTime.of(date, time)

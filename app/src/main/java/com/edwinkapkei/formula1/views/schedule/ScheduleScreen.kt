@@ -113,10 +113,11 @@ fun RaceItem(race: Race) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isCompleted) 
+            containerColor = if (isCompleted) {
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-            else 
+            } else {
                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            }
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -132,8 +133,11 @@ fun RaceItem(race: Race) {
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .background(
-                        if (isCompleted) MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                        else MaterialTheme.colorScheme.primary
+                        if (isCompleted) {
+                            MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        }
                     )
                     .padding(horizontal = 8.dp, vertical = 10.dp)
                     .width(48.dp)
@@ -168,7 +172,7 @@ fun RaceItem(race: Race) {
                         color = if (isCompleted) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
-                    
+
                     if (race.sprint != null) {
                         Box(
                             modifier = Modifier

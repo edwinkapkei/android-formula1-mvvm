@@ -99,7 +99,7 @@ fun DriversList(drivers: List<DriverAndImage>) {
 fun DriverItem(rank: Int, driverAndImage: DriverAndImage) {
     val driver = driverAndImage.driverStanding.driver
     val points = driverAndImage.driverStanding.points
-    
+
     val rankBgColor = when (rank) {
         1 -> Color(0xFFFFD700) // Gold
         2 -> Color(0xFFC0C0C0) // Silver
@@ -110,7 +110,7 @@ fun DriverItem(rank: Int, driverAndImage: DriverAndImage) {
     val rankTextColor = when (rank) {
         1 -> Color(0xFF3E2723) // Dark brown for contrast on Gold
         2 -> Color(0xFF212121) // Dark grey for contrast on Silver
-        3 -> Color.White       // White for contrast on Bronze
+        3 -> Color.White // White for contrast on Bronze
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
@@ -160,9 +160,9 @@ fun DriverItem(rank: Int, driverAndImage: DriverAndImage) {
                     ),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                
+
                 Spacer(modifier = Modifier.height(8.dp))
-                
+
                 // Points Badge - High Impact "Pop"
                 Box(
                     modifier = Modifier
