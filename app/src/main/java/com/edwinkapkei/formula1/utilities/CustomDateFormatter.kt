@@ -2,6 +2,7 @@ package com.edwinkapkei.formula1.utilities
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -49,14 +50,30 @@ object CustomDateFormatter {
             val time = LocalTime.parse(timeString, formatter)
             
             // Convert UTC to system default zone
-            // Note: This is a simplification as we don't have the date here, 
-            // but F1 times are usually consistent.
             val utcDateTime = time.atDate(LocalDate.now()).atZone(ZoneOffset.UTC)
             val localDateTime = utcDateTime.withZoneSameInstant(ZoneId.systemDefault())
             
             localDateTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault()))
         } catch (e: Exception) {
-            timeString.take(5) // Fallback to first 5 chars if parsing fails
+            timeString.take(5)
+        }
+    }
+
+    fun isRaceCompleted(dateString: String, timeString: String?): Boolean {
+        return try {
+            val date = LocalDate.parse(dateString, DateTimeFormatter.ISO_LOCAL_DATE)
+            val now = LocalDateTime.now(ZoneOffset.UTC)
+            
+            if (timeString != null) {
+                val time = LocalTime.parse(timeString, DateTimeFormatter.ofPattern("HH:mm:ss'Z'"))
+                val raceDateTime = LocalDateTime.of(date, time)
+                // Assuming race takes about 2 hours
+                now.isAfter(raceDateTime.plusHours(2))
+            } else {
+                LocalDate.now(ZoneOffset.UTC).isAfter(date)
+            }
+        } catch (e: Exception) {
+            false
         }
     }
 }

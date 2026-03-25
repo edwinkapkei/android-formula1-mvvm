@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Schedule
@@ -106,12 +107,16 @@ fun RaceItem(race: Race) {
     val day = date?.let { CustomDateFormatter.formatDay(it) } ?: "--"
     val month = date?.let { CustomDateFormatter.formatMonth(it) } ?: "???"
     val localTime = race.time?.let { CustomDateFormatter.formatLocalTime(it) } ?: ""
+    val isCompleted = CustomDateFormatter.isRaceCompleted(race.date, race.time)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+            containerColor = if (isCompleted) 
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
+            else 
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -126,14 +131,17 @@ fun RaceItem(race: Race) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary)
+                    .background(
+                        if (isCompleted) MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                        else MaterialTheme.colorScheme.primary
+                    )
                     .padding(horizontal = 8.dp, vertical = 10.dp)
                     .width(48.dp)
             ) {
                 Text(
                     text = month,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimary,
+                    color = if (isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
@@ -142,7 +150,7 @@ fun RaceItem(race: Race) {
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = (-1).sp
                     ),
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = if (isCompleted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onPrimary
                 )
             }
 
@@ -157,7 +165,7 @@ fun RaceItem(race: Race) {
                     Text(
                         text = "ROUND ${race.round}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = if (isCompleted) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
                     )
                     
@@ -193,7 +201,8 @@ fun RaceItem(race: Race) {
                     text = race.raceName,
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
+                        fontSize = 18.sp,
+                        color = if (isCompleted) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f) else MaterialTheme.colorScheme.onSurface
                     ),
                     maxLines = 1
                 )
@@ -221,7 +230,7 @@ fun RaceItem(race: Race) {
                     }
 
                     // Time
-                    if (localTime.isNotEmpty()) {
+                    if (localTime.isNotEmpty() && !isCompleted) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Default.Schedule,
@@ -240,12 +249,21 @@ fun RaceItem(race: Race) {
                 }
             }
 
-            Icon(
-                imageVector = Icons.Default.Flag,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                modifier = Modifier.size(32.dp)
-            )
+            if (isCompleted) {
+                Icon(
+                    imageVector = Icons.Default.CheckCircle,
+                    contentDescription = "Completed",
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                    modifier = Modifier.size(28.dp)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Flag,
+                    contentDescription = "Upcoming",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
         }
     }
 }
