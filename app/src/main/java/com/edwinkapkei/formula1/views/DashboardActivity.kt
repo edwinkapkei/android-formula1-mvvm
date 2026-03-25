@@ -3,9 +3,16 @@ package com.edwinkapkei.formula1.views
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarDefaults
@@ -17,7 +24,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -43,8 +52,14 @@ class DashboardActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         setContent {
-            Formula1Theme {
-                DashboardNavigationBar()
+            val systemTheme = isSystemInDarkTheme()
+            var isDarkMode by rememberSaveable { mutableStateOf(systemTheme) }
+
+            Formula1Theme(darkTheme = isDarkMode) {
+                DashboardNavigationBar(
+                    isDarkMode = isDarkMode,
+                    onThemeToggle = { isDarkMode = !isDarkMode }
+                )
             }
         }
     }
@@ -52,7 +67,10 @@ class DashboardActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DashboardNavigationBar() {
+fun DashboardNavigationBar(
+    isDarkMode: Boolean,
+    onThemeToggle: () -> Unit
+) {
     val navController = rememberNavController()
     val startDestination = DashboardRoutes.Schedule
     var selectedDestination by remember { mutableIntStateOf(startDestination.ordinal) }
@@ -68,6 +86,21 @@ fun DashboardNavigationBar() {
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
+                },
+                actions = {
+                    IconButton(onClick = onThemeToggle) {
+                        Crossfade(
+                            targetState = isDarkMode,
+                            animationSpec = tween(durationMillis = 500),
+                            label = "ThemeToggleAnimation"
+                        ) { dark ->
+                            Icon(
+                                imageVector = if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription = if (dark) "Switch to Light Mode" else "Switch to Dark Mode",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -135,7 +168,7 @@ fun DashboardNavHost(
 @Preview
 @Composable
 fun PreviewDashboardNavigationBar() {
-    DashboardNavigationBar()
+    DashboardNavigationBar(isDarkMode = false, onThemeToggle = {})
 }
 
 enum class DashboardRoutes(
