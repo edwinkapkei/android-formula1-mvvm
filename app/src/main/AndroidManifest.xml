@@ -18,7 +18,6 @@
         <activity
             android:name=".views.DashboardActivity"
             android:exported="true"
-            android:label="@string/title_activity_compose"
             android:theme="@style/Theme.Formula1" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

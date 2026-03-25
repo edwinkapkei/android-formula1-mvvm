@@ -4,5 +4,4 @@
     <string name="drivers">Drivers</string>
     <string name="teams">Teams</string>
     <string name="points">%s Points</string>
-    <string name="title_activity_compose">ComposeActivity</string>
 </resources>
