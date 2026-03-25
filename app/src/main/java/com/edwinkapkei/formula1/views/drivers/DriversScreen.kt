@@ -138,9 +138,10 @@ fun DriverItem(rank: Int, driverAndImage: DriverAndImage) {
             ) {
                 Text(
                     text = rank.toString(),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.ExtraBold,
-                        color = rankTextColor
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = rankTextColor,
+                        fontSize = 14.sp
                     )
                 )
             }
@@ -153,9 +154,9 @@ fun DriverItem(rank: Int, driverAndImage: DriverAndImage) {
             ) {
                 Text(
                     text = "${driver.givenName} ${driver.familyName}",
-                    style = MaterialTheme.typography.titleLarge.copy(
+                    style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
+                        fontSize = 14.sp
                     ),
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -171,9 +172,9 @@ fun DriverItem(rank: Int, driverAndImage: DriverAndImage) {
                 ) {
                     Text(
                         text = stringResource(R.string.points, points).uppercase(),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp
                         ),
                         color = MaterialTheme.colorScheme.onPrimary
                     )

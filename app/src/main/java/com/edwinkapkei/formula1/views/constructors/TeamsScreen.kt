@@ -133,10 +133,10 @@ fun TeamItem(rank: Int, teamAndImage: ConstructorAndTeamCarImage) {
             ) {
                 Text(
                     text = rank.toString(),
-                    style = MaterialTheme.typography.headlineSmall.copy(
-                        fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
                         color = rankTextColor,
-                        fontSize = 18.sp
+                        fontSize = 14.sp
                     )
                 )
             }
@@ -157,13 +157,12 @@ fun TeamItem(rank: Int, teamAndImage: ConstructorAndTeamCarImage) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = team.name,
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Black,
-                                fontSize = 22.sp,
-                                letterSpacing = (-0.5).sp
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
                             ),
                             color = MaterialTheme.colorScheme.onSurface,
-                            lineHeight = 26.sp
+                            lineHeight = 22.sp
                         )
                         
                         Spacer(modifier = Modifier.height(8.dp))
@@ -177,9 +176,9 @@ fun TeamItem(rank: Int, teamAndImage: ConstructorAndTeamCarImage) {
                         ) {
                             Text(
                                 text = stringResource(R.string.points, points).uppercase(),
-                                style = MaterialTheme.typography.labelLarge.copy(
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.sp
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp
                                 ),
                                 color = MaterialTheme.colorScheme.onPrimary
                             )
