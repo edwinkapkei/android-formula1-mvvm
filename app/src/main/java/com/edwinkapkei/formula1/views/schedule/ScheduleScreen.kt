@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.LocationOn
@@ -33,10 +35,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,6 +60,127 @@ import com.edwinkapkei.formula1.views.common.LoadingScreen
 import com.edwinkapkei.formula1.views.theme.Formula1Theme
 import com.edwinkapkei.formula1.views.viewmodel.ScheduleViewModel
 import org.koin.compose.viewmodel.koinViewModel
+
+private val DoubleHeaderColor = Color(0xFF8B5CF6)
+private val TripleHeaderColor = Color(0xFFFF6B35)
+
+enum class BackToBackType { DOUBLE_HEADER, TRIPLE_HEADER }
+
+data class BackToBackInfo(
+    val type: BackToBackType,
+    val positionInChain: Int,
+    val chainSize: Int,
+    val daysSincePrevious: Long?
+)
+
+/**
+ * Groups consecutive races (already date-ordered) whose gap is 1-7 days into a
+ * back-to-back chain. A chain of 2 is a double header, 3+ is a triple header.
+ */
+private fun computeBackToBackChain(races: List<Race>): List<BackToBackInfo?> {
+    val dates = races.map { CustomDateFormatter.parseDate(it.date) }
+    val result = arrayOfNulls<BackToBackInfo>(races.size)
+
+    var chainStart = 0
+    while (chainStart < races.size) {
+        var chainEnd = chainStart
+        while (chainEnd + 1 < races.size) {
+            val current = dates[chainEnd]
+            val next = dates[chainEnd + 1]
+            val gap = if (current != null && next != null) {
+                CustomDateFormatter.daysBetween(current, next)
+            } else {
+                null
+            }
+            if (gap != null && gap in 1..7) {
+                chainEnd++
+            } else {
+                break
+            }
+        }
+
+        val chainSize = chainEnd - chainStart + 1
+        if (chainSize >= 2) {
+            val type = if (chainSize == 2) BackToBackType.DOUBLE_HEADER else BackToBackType.TRIPLE_HEADER
+            for (position in chainStart..chainEnd) {
+                val daysSincePrevious = if (position == chainStart) {
+                    null
+                } else {
+                    val previous = dates[position - 1]
+                    val current = dates[position]
+                    if (previous != null && current != null) {
+                        CustomDateFormatter.daysBetween(previous, current)
+                    } else {
+                        null
+                    }
+                }
+                result[position] = BackToBackInfo(
+                    type = type,
+                    positionInChain = position - chainStart + 1,
+                    chainSize = chainSize,
+                    daysSincePrevious = daysSincePrevious
+                )
+            }
+        }
+
+        chainStart = chainEnd + 1
+    }
+
+    return result.toList()
+}
+
+private sealed class ScheduleEntry {
+    abstract val key: String
+
+    data class RaceEntry(val race: Race, val backToBack: BackToBackInfo?) : ScheduleEntry() {
+        override val key = "race-${race.season}-${race.round}"
+    }
+
+    data class ConnectorEntry(val type: BackToBackType?, val daysGap: Long, val beforeRound: String) : ScheduleEntry() {
+        override val key = "connector-$beforeRound"
+    }
+}
+
+/**
+ * Interleaves a [ScheduleEntry.ConnectorEntry] between every consecutive pair of races
+ * showing the gap until the next one. When that gap is also part of a back-to-back chain
+ * (see [computeBackToBackChain]), the connector carries the chain's [BackToBackType] so it
+ * renders as the colored "double/triple header" pill instead of the plain gap label.
+ */
+private fun buildScheduleEntries(races: List<Race>): List<ScheduleEntry> {
+    val chain = computeBackToBackChain(races)
+    val dates = races.map { CustomDateFormatter.parseDate(it.date) }
+    val entries = mutableListOf<ScheduleEntry>()
+
+    races.forEachIndexed { index, race ->
+        val info = chain[index]
+        if (index > 0) {
+            val previous = dates[index - 1]
+            val current = dates[index]
+            val daysGap = if (previous != null && current != null) {
+                CustomDateFormatter.daysBetween(previous, current)
+            } else {
+                null
+            }
+            if (daysGap != null) {
+                val chainType = if (info != null && info.positionInChain > 1) info.type else null
+                entries.add(ScheduleEntry.ConnectorEntry(chainType, daysGap, race.round))
+            }
+        }
+        entries.add(ScheduleEntry.RaceEntry(race, info))
+    }
+
+    return entries
+}
+
+private fun formatGapLabel(daysGap: Long): String {
+    return when {
+        daysGap == 1L -> "1 DAY LATER"
+        daysGap % 7 == 0L && daysGap / 7 == 1L -> "1 WEEK LATER"
+        daysGap % 7 == 0L -> "${daysGap / 7} WEEKS LATER"
+        else -> "$daysGap DAYS LATER"
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,19 +215,123 @@ fun ScheduleScreen(
 
 @Composable
 fun ScheduleList(races: List<Race>) {
+    val entries = remember(races) { buildScheduleEntries(races) }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = PaddingValues(16.dp)
     ) {
-        items(races) { race ->
-            RaceItem(race)
+        items(entries, key = { it.key }) { entry ->
+            when (entry) {
+                is ScheduleEntry.RaceEntry -> RaceItem(entry.race, entry.backToBack)
+                is ScheduleEntry.ConnectorEntry -> BackToBackConnector(entry.type, entry.daysGap)
+            }
         }
     }
 }
 
 @Composable
-fun RaceItem(race: Race) {
+private fun BackToBackConnector(type: BackToBackType?, daysGap: Long) {
+    val label = formatGapLabel(daysGap)
+    val color = when (type) {
+        BackToBackType.DOUBLE_HEADER -> DoubleHeaderColor
+        BackToBackType.TRIPLE_HEADER -> TripleHeaderColor
+        null -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(48.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Box(
+                modifier = Modifier
+                    .width(2.dp)
+                    .height(20.dp)
+                    .background(color.copy(alpha = if (type != null) 0.4f else 0.25f))
+            )
+        }
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        if (type != null) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(color.copy(alpha = 0.12f))
+                    .padding(horizontal = 10.dp, vertical = 4.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Bolt,
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp),
+                        tint = color
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        color = color,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        } else {
+            Icon(
+                imageVector = Icons.Default.Schedule,
+                contentDescription = null,
+                modifier = Modifier.size(11.dp),
+                tint = color.copy(alpha = 0.7f)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                color = color.copy(alpha = 0.7f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScheduleBadge(
+    text: String,
+    icon: ImageVector,
+    backgroundColor: Color,
+    contentColor: Color
+) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(backgroundColor)
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(10.dp),
+                tint = contentColor
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                color = contentColor,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+@Composable
+fun RaceItem(race: Race, backToBack: BackToBackInfo? = null) {
     val date = CustomDateFormatter.parseDate(race.date)
     val day = date?.let { CustomDateFormatter.formatDay(it) } ?: "--"
     val month = date?.let { CustomDateFormatter.formatMonth(it) } ?: "???"
@@ -162,40 +391,44 @@ fun RaceItem(race: Race) {
 
             // Info Section
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
                         text = "ROUND ${race.round}",
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                         color = if (isCompleted) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.CenterVertically)
                     )
 
                     if (race.sprint != null) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(4.dp))
-                                .background(Color(0xFFFFEB3B).copy(alpha = 0.25f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.Timer,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(10.dp),
-                                    tint = Color(0xFFD4A017)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = "SPRINT",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-                                    color = Color(0xFFD4A017),
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                        ScheduleBadge(
+                            text = "SPRINT",
+                            icon = Icons.Default.Timer,
+                            backgroundColor = Color(0xFFFFEB3B).copy(alpha = 0.25f),
+                            contentColor = Color(0xFFD4A017)
+                        )
+                    }
+
+                    if (backToBack != null) {
+                        val color = if (backToBack.type == BackToBackType.DOUBLE_HEADER) {
+                            DoubleHeaderColor
+                        } else {
+                            TripleHeaderColor
                         }
+                        val label = if (backToBack.type == BackToBackType.DOUBLE_HEADER) {
+                            "DOUBLE HEADER"
+                        } else {
+                            "TRIPLE HEADER"
+                        }
+                        ScheduleBadge(
+                            text = label,
+                            icon = Icons.Default.Bolt,
+                            backgroundColor = color.copy(alpha = 0.18f),
+                            contentColor = color
+                        )
                     }
                 }
 
@@ -317,6 +550,49 @@ fun getSchedule(): List<Race> {
             ),
             time = "05:00:00Z",
             url = "https://en.wikipedia.org/wiki/2025_Australian_Grand_Prix"
+        ),
+        Race(
+            circuit = Circuit(
+                circuitId = "suzuka",
+                circuitName = "Suzuka International Racing Course",
+                location = Location(
+                    lat = "34.8431",
+                    long = "136.541",
+                    locality = "Suzuka",
+                    country = "Japan"
+                ),
+                url = "https://en.wikipedia.org/wiki/Suzuka_International_Racing_Course"
+            ),
+            date = "2025-03-23",
+            raceName = "Japanese Grand Prix",
+            round = "2",
+            season = "2025",
+            sprint = null,
+            time = "05:00:00Z",
+            url = "https://en.wikipedia.org/wiki/2025_Japanese_Grand_Prix"
+        ),
+        Race(
+            circuit = Circuit(
+                circuitId = "bahrain",
+                circuitName = "Bahrain International Circuit",
+                location = Location(
+                    lat = "26.0325",
+                    long = "50.5106",
+                    locality = "Sakhir",
+                    country = "Bahrain"
+                ),
+                url = "https://en.wikipedia.org/wiki/Bahrain_International_Circuit"
+            ),
+            date = "2025-03-30",
+            raceName = "Bahrain Grand Prix",
+            round = "3",
+            season = "2025",
+            sprint = Sprint(
+                date = "2025-03-29",
+                time = "15:00:00Z"
+            ),
+            time = "15:00:00Z",
+            url = "https://en.wikipedia.org/wiki/2025_Bahrain_Grand_Prix"
         ),
         Race(
             circuit = Circuit(

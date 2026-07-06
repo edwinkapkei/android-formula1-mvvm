@@ -7,6 +7,7 @@ import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 object CustomDateFormatter {
@@ -57,6 +58,10 @@ object CustomDateFormatter {
         } catch (e: Exception) {
             timeString.take(5)
         }
+    }
+
+    fun daysBetween(a: LocalDate, b: LocalDate): Long {
+        return ChronoUnit.DAYS.between(a, b)
     }
 
     fun isRaceCompleted(dateString: String, timeString: String?): Boolean {
