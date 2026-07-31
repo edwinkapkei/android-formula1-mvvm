@@ -4,30 +4,28 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <!-- Generic checkered-flag placeholder icon (no trademarked marks) -->
-  <path
-      android:fillColor="#FFFFFF"
-      android:pathData="M32,28 L35,28 L35,82 L32,82 Z" />
-  <path
-      android:fillColor="#FFFFFF"
-      android:pathData="M35,30 L79,30 L79,54 L35,54 Z" />
-  <path
-      android:fillColor="#000000"
-      android:pathData="
-        M35,30 L40.5,30 L40.5,36 L35,36 Z
-        M46,30 L51.5,30 L51.5,36 L46,36 Z
-        M57,30 L62.5,30 L62.5,36 L57,36 Z
-        M68,30 L73.5,30 L73.5,36 L68,36 Z
-        M40.5,36 L46,36 L46,42 L40.5,42 Z
-        M51.5,36 L57,36 L57,42 L51.5,42 Z
-        M62.5,36 L68,36 L68,42 L62.5,42 Z
-        M73.5,36 L79,36 L79,42 L73.5,42 Z
-        M35,42 L40.5,42 L40.5,48 L35,48 Z
-        M46,42 L51.5,42 L51.5,48 L46,48 Z
-        M57,42 L62.5,42 L62.5,48 L57,48 Z
-        M68,42 L73.5,42 L73.5,48 L68,48 Z
-        M40.5,48 L46,48 L46,54 L40.5,54 Z
-        M51.5,48 L57,48 L57,54 L51.5,54 Z
-        M62.5,48 L68,48 L68,54 L62.5,54 Z
-        M73.5,48 L79,48 L79,54 L73.5,54 Z" />
+  <!-- Track-limits kerb motif: red/white curbstones + the white boundary line -->
+  <group
+      android:pivotX="54"
+      android:pivotY="54"
+      android:rotation="-45">
+    <path
+        android:fillColor="#E10600"
+        android:pathData="
+          M-20,44 L18,44 L18,64 L-20,64 Z
+          M36,44 L54,44 L54,64 L36,64 Z
+          M72,44 L90,44 L90,64 L72,64 Z" />
+    <path
+        android:fillColor="#F5F5F5"
+        android:pathData="
+          M18,44 L36,44 L36,64 L18,64 Z
+          M54,44 L72,44 L72,64 L54,64 Z
+          M90,44 L128,44 L128,64 L90,64 Z" />
+    <path
+        android:fillColor="#F5F5F5"
+        android:pathData="M-20,68 L128,68 L128,71 L-20,71 Z" />
+    <path
+        android:fillColor="#0057D9"
+        android:pathData="M-20,74 L128,74 L128,77 L-20,77 Z" />
+  </group>
 </vector>
