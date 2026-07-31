@@ -1,7 +1,7 @@
 package com.edwinkapkei.formula1.domain.usecase
 
 import com.edwinkapkei.formula1.data.model.constructor.ConstructorAndTeamCarImage
-import com.edwinkapkei.formula1.data.model.constructor.ConstructorStanding
+import com.edwinkapkei.formula1.data.model.constructor.toConstructorAndTeamCarImage
 import com.edwinkapkei.formula1.domain.repository.MainRepository
 import com.edwinkapkei.formula1.utilities.CustomDateFormatter
 import com.edwinkapkei.formula1.utilities.RequestState
@@ -101,10 +101,4 @@ class GetCurrentConstructorsUseCase(
             else -> RequestState.Error(code, message)
         }
     }
-}
-
-internal fun List<ConstructorStanding>.toConstructorAndTeamCarImage(
-    teamCarPhotos: Map<String, String>
-): List<ConstructorAndTeamCarImage> {
-    return map { ConstructorAndTeamCarImage(it, teamCarPhotos[it.constructor.constructorId] ?: "") }
 }

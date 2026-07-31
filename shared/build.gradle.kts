@@ -19,17 +19,28 @@ kotlin {
         withDeviceTestBuilder { sourceSetTreeName = "test" }.configure {}
     }
 
-    iosX64()
     iosArm64()
     iosSimulatorArm64()
 
     sourceSets {
+        commonMain.dependencies {
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+
+            implementation(libs.androidx.lifecycle.viewmodel)
+
+            implementation(libs.ktor.client.core)
+
+            implementation(libs.androidx.room.runtime)
+
+            implementation(libs.koin.core.coroutines)
+            implementation(libs.koin.compose.viewmodel)
+        }
+
         androidMain.dependencies {
             implementation(libs.androidx.core.ktx)
-            implementation(libs.kotlinx.coroutines.android)
 
             implementation(libs.androidx.lifecycle.runtime.ktx)
-            implementation(libs.androidx.lifecycle.viewmodel.ktx)
             implementation(libs.androidx.lifecycle.common.java8)
             implementation(libs.androidx.activity.compose)
 
@@ -41,7 +52,6 @@ kotlin {
 
             implementation(libs.androidx.navigation.compose)
 
-            implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.android)
             implementation(libs.ktor.client.serialization)
             implementation(libs.ktor.client.logging)
@@ -53,13 +63,8 @@ kotlin {
 
             implementation(libs.timber)
 
-            implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.room.ktx)
-
             implementation(libs.koin.android)
-            implementation(libs.koin.core.coroutines)
             implementation(libs.koin.compose)
-            implementation(libs.koin.compose.viewmodel)
             implementation(libs.koin.compose.viewmodel.navigation)
         }
 
@@ -94,6 +99,7 @@ spotless {
 }
 
 dependencies {
+    add("commonMainImplementation", platform(libs.koin.bom))
     add("androidMainImplementation", platform(libs.androidx.compose.bom))
     add("androidMainImplementation", platform(libs.koin.bom))
     add("androidDeviceTestImplementation", platform(libs.androidx.compose.bom))

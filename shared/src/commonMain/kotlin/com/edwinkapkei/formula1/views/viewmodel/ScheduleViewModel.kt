@@ -25,7 +25,7 @@ class ScheduleViewModel(
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     fun getCurrentSchedule(year: String) =
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.Default) {
             val cachedRaces = getCachedScheduleUseCase.execute(year)
             if (cachedRaces.isNotEmpty()) {
                 _uiState.update { currentState ->
