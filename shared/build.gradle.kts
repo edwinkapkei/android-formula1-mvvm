@@ -47,6 +47,8 @@ kotlin {
             implementation(libs.koin.core.coroutines)
             implementation(libs.koin.compose.viewmodel)
 
+            implementation(libs.androidx.navigation.compose)
+
             implementation(compose.foundation)
             implementation(compose.material3)
             implementation(compose.materialIconsExtended)
@@ -65,8 +67,6 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtime.ktx)
             implementation(libs.androidx.lifecycle.common.java8)
             implementation(libs.androidx.activity.compose)
-
-            implementation(libs.androidx.navigation.compose)
 
             implementation(libs.ktor.client.android)
 
