@@ -45,7 +45,7 @@ views/        UI layer
                           dark/light theme toggle state passed into Formula1Theme.
 
 utilities/    CustomDateFormatter (all date/time parsing & formatting — always add new date logic
-              here rather than inline in a screen), RequestState, ErrorProcessing, NetworkCheck.
+              here rather than inline in a screen), RequestState, ErrorProcessing.
 ```
 
 ## Conventions
