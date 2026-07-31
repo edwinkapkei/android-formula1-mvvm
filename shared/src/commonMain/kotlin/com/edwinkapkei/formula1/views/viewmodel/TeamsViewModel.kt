@@ -25,7 +25,7 @@ class TeamsViewModel(
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     fun getCurrentTeams(year: String) =
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch(Dispatchers.Default) {
             val cachedTeams = getCachedConstructorsUseCase.execute(year)
             if (cachedTeams.isNotEmpty()) {
                 _uiState.update { currentState ->
