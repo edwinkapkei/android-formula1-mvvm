@@ -5,10 +5,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class StandingsLists(
-    @SerialName("ConstructorStandings")
-    val constructorStandings: List<ConstructorStanding>,
-    @SerialName("round")
-    val round: String,
-    @SerialName("season")
-    val season: String
+    @SerialName("ConstructorStandings") val constructorStandings: List<ConstructorStanding>,
+    @SerialName("round") val round: String,
+    @SerialName("season") val season: String,
 )

@@ -5,12 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class ConstructorStanding(
-    @SerialName("Constructor")
-    val constructor: Constructor,
-    @SerialName("points")
-    val points: String,
-    @SerialName("position")
-    val position: String,
-    @SerialName("positionText")
-    val positionText: String
+    @SerialName("Constructor") val constructor: Constructor,
+    @SerialName("points") val points: String,
+    @SerialName("position") val position: String,
+    @SerialName("positionText") val positionText: String,
 )

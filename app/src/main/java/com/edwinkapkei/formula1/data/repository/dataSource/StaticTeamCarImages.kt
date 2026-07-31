@@ -21,7 +21,7 @@ object StaticTeamCarImages {
             "rb" to buildUrl("racingbulls"),
             "audi" to buildUrl("audi"),
             "haas" to buildUrl("haasf1team"),
-            "cadillac" to buildUrl("cadillac")
+            "cadillac" to buildUrl("cadillac"),
         )
     }
 }

@@ -12,7 +12,7 @@ object AppFont {
             Font(R.font.formula1_regular, FontWeight.Normal),
             Font(R.font.formula1_bold, FontWeight.Bold),
             Font(R.font.formula1_black, FontWeight.Black),
-            Font(R.font.formula1_wide, FontWeight.ExtraBold)
+            Font(R.font.formula1_wide, FontWeight.ExtraBold),
         )
 }
 
@@ -33,5 +33,5 @@ val Typography =
         bodySmall = defaultTypography.bodySmall.copy(fontFamily = AppFont.Formula1),
         labelLarge = defaultTypography.labelLarge.copy(fontFamily = AppFont.Formula1),
         labelMedium = defaultTypography.labelMedium.copy(fontFamily = AppFont.Formula1),
-        labelSmall = defaultTypography.labelSmall.copy(fontFamily = AppFont.Formula1)
+        labelSmall = defaultTypography.labelSmall.copy(fontFamily = AppFont.Formula1),
     )

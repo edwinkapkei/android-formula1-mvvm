@@ -3,7 +3,7 @@ package com.edwinkapkei.formula1.utilities
 object ErrorProcessing {
     fun getErrorMessage(
         code: Int,
-        message: String? = null
+        message: String? = null,
     ): String {
         val errorMessage: String
         when (code) {

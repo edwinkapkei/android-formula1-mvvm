@@ -15,7 +15,7 @@ private val DarkColorScheme =
         background = ThemeColors.Night.background,
         onBackground = ThemeColors.Night.text,
         secondary = ThemeColors.Night.secondary,
-        onSecondary = Color.White
+        onSecondary = Color.White,
     )
 
 private val LightColorScheme =
@@ -26,7 +26,7 @@ private val LightColorScheme =
         background = ThemeColors.Day.background,
         secondary = ThemeColors.Day.secondary,
         onBackground = ThemeColors.Day.text,
-        onSecondary = Color.White
+        onSecondary = Color.White,
     )
 
 @Composable
@@ -34,7 +34,7 @@ fun Formula1Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val colorScheme =
         when {
@@ -45,6 +45,6 @@ fun Formula1Theme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
-        content = content
+        content = content,
     )
 }

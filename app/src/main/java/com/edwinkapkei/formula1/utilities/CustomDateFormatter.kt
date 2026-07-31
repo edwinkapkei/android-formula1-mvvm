@@ -12,10 +12,7 @@ import java.util.Locale
 
 object CustomDateFormatter {
     fun getCurrentYear(): String {
-        return DateTimeFormatter
-            .ofPattern("yyyy")
-            .withZone(ZoneOffset.UTC)
-            .format(Instant.now())
+        return DateTimeFormatter.ofPattern("yyyy").withZone(ZoneOffset.UTC).format(Instant.now())
     }
 
     fun getPreviousYear(): String {

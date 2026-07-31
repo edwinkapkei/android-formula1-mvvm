@@ -5,12 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class DriverStanding(
-    @SerialName("Driver")
-    val driver: Driver,
-    @SerialName("points")
-    val points: String,
-    @SerialName("position")
-    val position: String,
-    @SerialName("positionText")
-    val positionText: String
+    @SerialName("Driver") val driver: Driver,
+    @SerialName("points") val points: String,
+    @SerialName("position") val position: String,
+    @SerialName("positionText") val positionText: String,
 )

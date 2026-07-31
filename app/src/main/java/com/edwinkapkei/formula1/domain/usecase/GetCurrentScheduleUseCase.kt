@@ -18,7 +18,12 @@ class GetCurrentScheduleUseCase(private val mainRepository: MainRepository) {
             }
 
             is RequestState.Exception -> {
-                cacheFallbackOrError(year, code = 0, message = response.e.message, exception = response.e)
+                cacheFallbackOrError(
+                    year,
+                    code = 0,
+                    message = response.e.message,
+                    exception = response.e,
+                )
             }
         }
     }
@@ -27,7 +32,7 @@ class GetCurrentScheduleUseCase(private val mainRepository: MainRepository) {
         year: String,
         code: Int,
         message: String?,
-        exception: Throwable? = null
+        exception: Throwable? = null,
     ): RequestState<List<Race>> {
         val cached = mainRepository.getCachedSchedule(year)
         return when {

@@ -15,7 +15,7 @@ import com.edwinkapkei.formula1.utilities.RequestState
 
 class MainRepositoryImpl(
     private val f1RemoteDataSource: F1RemoteDataSource,
-    private val f1LocalDataSource: F1LocalDataSource
+    private val f1LocalDataSource: F1LocalDataSource,
 ) : MainRepository {
     override suspend fun getCurrentSchedule(year: String): RequestState<ScheduleResponse> {
         return RequestState.safeApiCall {
@@ -69,7 +69,10 @@ class MainRepositoryImpl(
         return f1LocalDataSource.getCachedConstructorStandings(year)
     }
 
-    override suspend fun saveConstructorStandingsToCache(year: String, standings: List<ConstructorStanding>) {
+    override suspend fun saveConstructorStandingsToCache(
+        year: String,
+        standings: List<ConstructorStanding>,
+    ) {
         f1LocalDataSource.saveConstructorStandings(year, standings)
     }
 }

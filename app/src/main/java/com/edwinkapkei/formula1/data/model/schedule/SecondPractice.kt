@@ -5,8 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class SecondPractice(
-    @SerialName("date")
-    val date: String,
-    @SerialName("time")
-    val time: String
+    @SerialName("date") val date: String,
+    @SerialName("time") val time: String,
 )

@@ -9,5 +9,5 @@ data class ConstructorStandingEntity(
     val name: String,
     val points: String,
     val position: String,
-    val positionText: String
+    val positionText: String,
 )

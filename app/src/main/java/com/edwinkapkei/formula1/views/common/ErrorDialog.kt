@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 @Composable
 fun ErrorDialog(
     errorMessage: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -22,6 +22,6 @@ fun ErrorDialog(
             TextButton(onClick = onDismiss) {
                 Text(text = "OK")
             }
-        }
+        },
     )
 }

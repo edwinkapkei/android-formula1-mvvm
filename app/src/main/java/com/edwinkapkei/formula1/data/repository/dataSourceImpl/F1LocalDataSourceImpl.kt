@@ -17,7 +17,7 @@ import com.edwinkapkei.formula1.data.repository.dataSource.F1LocalDataSource
 class F1LocalDataSourceImpl(
     private val scheduleDao: ScheduleDao,
     private val driverDao: DriverDao,
-    private val constructorDao: ConstructorDao
+    private val constructorDao: ConstructorDao,
 ) : F1LocalDataSource {
     override suspend fun getCachedSchedule(season: String): List<Race> {
         return scheduleDao.getForSeason(season).map { it.toDomain() }
@@ -39,7 +39,10 @@ class F1LocalDataSourceImpl(
         return constructorDao.getForSeason(season).map { it.toDomain() }
     }
 
-    override suspend fun saveConstructorStandings(season: String, standings: List<ConstructorStanding>) {
+    override suspend fun saveConstructorStandings(
+        season: String,
+        standings: List<ConstructorStanding>,
+    ) {
         constructorDao.replaceForSeason(season, standings.map { it.toEntity(season) })
     }
 }

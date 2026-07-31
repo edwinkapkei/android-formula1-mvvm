@@ -9,7 +9,9 @@ import com.edwinkapkei.formula1.data.local.entity.driver.DriverStandingEntity
 
 @Dao
 interface DriverDao {
-    @Query("SELECT * FROM driver_standings WHERE season = :season ORDER BY CAST(position AS INTEGER) ASC")
+    @Query(
+        "SELECT * FROM driver_standings WHERE season = :season ORDER BY CAST(position AS INTEGER) ASC"
+    )
     suspend fun getForSeason(season: String): List<DriverStandingEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

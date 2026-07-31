@@ -20,9 +20,13 @@ class DriverDaoTest {
 
     @Before
     fun setup() {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
+        db =
+            Room.inMemoryDatabaseBuilder(
+                    ApplicationProvider.getApplicationContext(),
+                    AppDatabase::class.java,
+                )
+                .allowMainThreadQueries()
+                .build()
     }
 
     @After
@@ -30,22 +34,28 @@ class DriverDaoTest {
         db.close()
     }
 
-    private fun sampleStanding(driverId: String, position: String) = DriverStanding(
-        driver = Driver(driverId = driverId, familyName = "Family", givenName = "Given"),
-        points = "10",
-        position = position,
-        positionText = position
-    )
+    private fun sampleStanding(driverId: String, position: String) =
+        DriverStanding(
+            driver = Driver(driverId = driverId, familyName = "Family", givenName = "Given"),
+            points = "10",
+            position = position,
+            positionText = position,
+        )
 
     @Test
     fun replaceForSeason_removes_a_driver_who_no_longer_appears() = runTest {
         val dao = db.driverDao()
         dao.replaceForSeason(
             "2025",
-            listOf(sampleStanding("verstappen", "1"), sampleStanding("perez", "2")).map { it.toEntity("2025") }
+            listOf(sampleStanding("verstappen", "1"), sampleStanding("perez", "2")).map {
+                it.toEntity("2025")
+            },
         )
 
-        dao.replaceForSeason("2025", listOf(sampleStanding("verstappen", "1")).map { it.toEntity("2025") })
+        dao.replaceForSeason(
+            "2025",
+            listOf(sampleStanding("verstappen", "1")).map { it.toEntity("2025") },
+        )
 
         val stored = dao.getForSeason("2025")
         assertThat(stored.map { it.driverId }).containsExactly("verstappen")
@@ -56,11 +66,15 @@ class DriverDaoTest {
         val dao = db.driverDao()
         dao.replaceForSeason(
             "2025",
-            listOf(sampleStanding("norris", "2"), sampleStanding("verstappen", "1")).map { it.toEntity("2025") }
+            listOf(sampleStanding("norris", "2"), sampleStanding("verstappen", "1")).map {
+                it.toEntity("2025")
+            },
         )
 
         val stored = dao.getForSeason("2025").map { it.toDomain() }
 
-        assertThat(stored.map { it.driver.driverId }).containsExactly("verstappen", "norris").inOrder()
+        assertThat(stored.map { it.driver.driverId })
+            .containsExactly("verstappen", "norris")
+            .inOrder()
     }
 }

@@ -58,7 +58,7 @@ class DashboardActivity : ComponentActivity() {
             Formula1Theme(darkTheme = isDarkMode) {
                 DashboardNavigationBar(
                     isDarkMode = isDarkMode,
-                    onThemeToggle = { isDarkMode = !isDarkMode }
+                    onThemeToggle = { isDarkMode = !isDarkMode },
                 )
             }
         }
@@ -69,7 +69,7 @@ class DashboardActivity : ComponentActivity() {
 @Composable
 fun DashboardNavigationBar(
     isDarkMode: Boolean,
-    onThemeToggle: () -> Unit
+    onThemeToggle: () -> Unit,
 ) {
     val navController = rememberNavController()
     val startDestination = DashboardRoutes.Schedule
@@ -85,7 +85,7 @@ fun DashboardNavigationBar(
                     Text(
                         text = stringResource(R.string.app_name),
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 },
                 actions = {
@@ -93,20 +93,23 @@ fun DashboardNavigationBar(
                         Crossfade(
                             targetState = isDarkMode,
                             animationSpec = tween(durationMillis = 500),
-                            label = "ThemeToggleAnimation"
+                            label = "ThemeToggleAnimation",
                         ) { dark ->
                             Icon(
-                                imageVector = if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                                contentDescription = if (dark) "Switch to Light Mode" else "Switch to Dark Mode",
-                                tint = MaterialTheme.colorScheme.primary
+                                imageVector =
+                                    if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
+                                contentDescription =
+                                    if (dark) "Switch to Light Mode" else "Switch to Dark Mode",
+                                tint = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.onBackground
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    ),
             )
         },
         bottomBar = {
@@ -114,7 +117,7 @@ fun DashboardNavigationBar(
                 modifier = Modifier.shadow(8.dp),
                 windowInsets = NavigationBarDefaults.windowInsets,
                 containerColor = MaterialTheme.colorScheme.background,
-                tonalElevation = 0.dp
+                tonalElevation = 0.dp,
             ) {
                 DashboardRoutes.entries.forEach { destination ->
                     NavigationBarItem(
@@ -131,19 +134,19 @@ fun DashboardNavigationBar(
                         icon = {
                             Icon(
                                 painter = painterResource(destination.icon),
-                                contentDescription = destination.contentDescription
+                                contentDescription = destination.contentDescription,
                             )
                         },
-                        label = { Text(stringResource(destination.label)) }
+                        label = { Text(stringResource(destination.label)) },
                     )
                 }
             }
-        }
+        },
     ) { contentPadding ->
         DashboardNavHost(
             navController = navController,
             startDestination = startDestination,
-            modifier = Modifier.padding(contentPadding)
+            modifier = Modifier.padding(contentPadding),
         )
     }
 }
@@ -152,12 +155,12 @@ fun DashboardNavigationBar(
 fun DashboardNavHost(
     navController: NavHostController,
     startDestination: DashboardRoutes,
-    modifier: Modifier
+    modifier: Modifier,
 ) {
     NavHost(
         navController = navController,
         startDestination = startDestination.route,
-        modifier = modifier
+        modifier = modifier,
     ) {
         DashboardRoutes.entries.forEach { destination ->
             composable(destination.route) {
@@ -181,24 +184,24 @@ enum class DashboardRoutes(
     val route: String,
     val label: Int,
     val icon: Int,
-    val contentDescription: String
+    val contentDescription: String,
 ) {
     Schedule(
         route = "schedule",
         label = R.string.schedule,
         icon = R.drawable.baseline_today_24,
-        contentDescription = "Schedule"
+        contentDescription = "Schedule",
     ),
     Drivers(
         route = "drivers",
         label = R.string.drivers,
         icon = R.drawable.racing_helmet,
-        contentDescription = "Schedule"
+        contentDescription = "Schedule",
     ),
     Teams(
         route = "teams",
         label = R.string.teams,
         icon = R.drawable.account_group,
-        contentDescription = "Schedule"
-    )
+        contentDescription = "Schedule",
+    ),
 }

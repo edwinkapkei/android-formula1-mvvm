@@ -11,36 +11,29 @@ data class RaceEntity(
     val date: String,
     val time: String?,
     val url: String,
-    @Embedded(prefix = "circuit_")
-    val circuit: CircuitEmbedded,
-    @Embedded(prefix = "fp1_")
-    val firstPractice: SessionEmbedded?,
-    @Embedded(prefix = "fp2_")
-    val secondPractice: SessionEmbedded?,
-    @Embedded(prefix = "fp3_")
-    val thirdPractice: SessionEmbedded?,
-    @Embedded(prefix = "quali_")
-    val qualifying: SessionEmbedded?,
-    @Embedded(prefix = "sprint_")
-    val sprint: SessionEmbedded?
+    @Embedded(prefix = "circuit_") val circuit: CircuitEmbedded,
+    @Embedded(prefix = "fp1_") val firstPractice: SessionEmbedded?,
+    @Embedded(prefix = "fp2_") val secondPractice: SessionEmbedded?,
+    @Embedded(prefix = "fp3_") val thirdPractice: SessionEmbedded?,
+    @Embedded(prefix = "quali_") val qualifying: SessionEmbedded?,
+    @Embedded(prefix = "sprint_") val sprint: SessionEmbedded?,
 )
 
 data class CircuitEmbedded(
     val circuitId: String,
     val circuitName: String,
     val url: String,
-    @Embedded(prefix = "location_")
-    val location: LocationEmbedded
+    @Embedded(prefix = "location_") val location: LocationEmbedded,
 )
 
 data class LocationEmbedded(
     val country: String,
     val lat: String,
     val locality: String,
-    val long: String
+    val long: String,
 )
 
 data class SessionEmbedded(
     val date: String,
-    val time: String
+    val time: String,
 )

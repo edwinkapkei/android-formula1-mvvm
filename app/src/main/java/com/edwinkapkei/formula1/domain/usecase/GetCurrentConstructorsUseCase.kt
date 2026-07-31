@@ -8,7 +8,7 @@ import com.edwinkapkei.formula1.utilities.RequestState
 
 class GetCurrentConstructorsUseCase(
     private val mainRepository: MainRepository,
-    private val teamCarPhotosUseCase: GetCurrentTeamCarPhotosUseCase
+    private val teamCarPhotosUseCase: GetCurrentTeamCarPhotosUseCase,
 ) {
     suspend fun execute(year: String): RequestState<List<ConstructorAndTeamCarImage>> {
         val teamCarPhotos = teamCarPhotosUseCase.execute(year)
@@ -27,7 +27,12 @@ class GetCurrentConstructorsUseCase(
             }
 
             is RequestState.Error -> {
-                cacheFallbackOrError(year, teamCarPhotos, constructorResponse.code, constructorResponse.message)
+                cacheFallbackOrError(
+                    year,
+                    teamCarPhotos,
+                    constructorResponse.code,
+                    constructorResponse.message,
+                )
             }
 
             is RequestState.Exception -> {
@@ -36,7 +41,7 @@ class GetCurrentConstructorsUseCase(
                     teamCarPhotos,
                     code = 0,
                     message = constructorResponse.e.message,
-                    exception = constructorResponse.e
+                    exception = constructorResponse.e,
                 )
             }
         }
@@ -50,12 +55,19 @@ class GetCurrentConstructorsUseCase(
         return when (constructorResponse) {
             is RequestState.Success -> {
                 val standingsList = constructorResponse.data.mRData.standingsTable.standingsLists
-                val standings = if (standingsList.isNotEmpty()) standingsList[0].constructorStandings else emptyList()
+                val standings =
+                    if (standingsList.isNotEmpty()) standingsList[0].constructorStandings
+                    else emptyList()
                 RequestState.Success(standings.toConstructorAndTeamCarImage(teamCarPhotos))
             }
 
             is RequestState.Error -> {
-                cacheFallbackOrError(previousYear, teamCarPhotos, constructorResponse.code, constructorResponse.message)
+                cacheFallbackOrError(
+                    previousYear,
+                    teamCarPhotos,
+                    constructorResponse.code,
+                    constructorResponse.message,
+                )
             }
 
             is RequestState.Exception -> {
@@ -64,7 +76,7 @@ class GetCurrentConstructorsUseCase(
                     teamCarPhotos,
                     code = 0,
                     message = constructorResponse.e.message,
-                    exception = constructorResponse.e
+                    exception = constructorResponse.e,
                 )
             }
         }
@@ -75,11 +87,16 @@ class GetCurrentConstructorsUseCase(
         teamCarPhotos: Map<String, String>,
         code: Int,
         message: String?,
-        exception: Throwable? = null
+        exception: Throwable? = null,
     ): RequestState<List<ConstructorAndTeamCarImage>> {
         val cached = mainRepository.getCachedConstructorStandings(year)
         return when {
-            cached.isNotEmpty() -> RequestState.Error(code, message, data = cached.toConstructorAndTeamCarImage(teamCarPhotos))
+            cached.isNotEmpty() ->
+                RequestState.Error(
+                    code,
+                    message,
+                    data = cached.toConstructorAndTeamCarImage(teamCarPhotos),
+                )
             exception != null -> RequestState.Exception(exception)
             else -> RequestState.Error(code, message)
         }

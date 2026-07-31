@@ -17,11 +17,12 @@ val networkModule = module {
     single {
         HttpClient(Android) {
             install(Logging) {
-                logger = object : Logger {
-                    override fun log(message: String) {
-                        Timber.tag("ktor").i(message)
+                logger =
+                    object : Logger {
+                        override fun log(message: String) {
+                            Timber.tag("ktor").i(message)
+                        }
                     }
-                }
                 level = LogLevel.ALL
             }
             install(ContentNegotiation) {

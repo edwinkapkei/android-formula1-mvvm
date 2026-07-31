@@ -14,9 +14,12 @@ import com.edwinkapkei.formula1.utilities.RequestState
  * `*Result` fields; the cache side is a plain in-memory map standing in for Room.
  */
 class FakeMainRepository : MainRepository {
-    var scheduleResult: RequestState<ScheduleResponse> = RequestState.Exception(IllegalStateException("not configured"))
-    var driversResult: RequestState<DriversResponse> = RequestState.Exception(IllegalStateException("not configured"))
-    var driversFallbackResult: RequestState<DriversResponse> = RequestState.Exception(IllegalStateException("not configured"))
+    var scheduleResult: RequestState<ScheduleResponse> =
+        RequestState.Exception(IllegalStateException("not configured"))
+    var driversResult: RequestState<DriversResponse> =
+        RequestState.Exception(IllegalStateException("not configured"))
+    var driversFallbackResult: RequestState<DriversResponse> =
+        RequestState.Exception(IllegalStateException("not configured"))
     val constructorsResultByYear = mutableMapOf<String, RequestState<ConstructorsResponse>>()
 
     val cachedSchedule = mutableMapOf<String, List<Race>>()
@@ -27,11 +30,14 @@ class FakeMainRepository : MainRepository {
     var saveDriverStandingsCallCount = 0
     var saveConstructorStandingsCallCount = 0
 
-    override suspend fun getCurrentSchedule(year: String): RequestState<ScheduleResponse> = scheduleResult
+    override suspend fun getCurrentSchedule(year: String): RequestState<ScheduleResponse> =
+        scheduleResult
 
-    override suspend fun getCurrentDrivers(year: String): RequestState<DriversResponse> = driversResult
+    override suspend fun getCurrentDrivers(year: String): RequestState<DriversResponse> =
+        driversResult
 
-    override suspend fun getDrivers(year: String): RequestState<DriversResponse> = driversFallbackResult
+    override suspend fun getDrivers(year: String): RequestState<DriversResponse> =
+        driversFallbackResult
 
     override suspend fun getCurrentConstructors(year: String): RequestState<ConstructorsResponse> =
         constructorsResultByYear[year] ?: RequestState.Error(0, "no result configured for $year")
@@ -40,7 +46,8 @@ class FakeMainRepository : MainRepository {
 
     override suspend fun getTeamCarPhotos(year: String): Map<String, String> = emptyMap()
 
-    override suspend fun getCachedSchedule(year: String): List<Race> = cachedSchedule[year] ?: emptyList()
+    override suspend fun getCachedSchedule(year: String): List<Race> =
+        cachedSchedule[year] ?: emptyList()
 
     override suspend fun saveScheduleToCache(year: String, races: List<Race>) {
         saveScheduleCallCount++
@@ -58,7 +65,10 @@ class FakeMainRepository : MainRepository {
     override suspend fun getCachedConstructorStandings(year: String): List<ConstructorStanding> =
         cachedConstructorStandings[year] ?: emptyList()
 
-    override suspend fun saveConstructorStandingsToCache(year: String, standings: List<ConstructorStanding>) {
+    override suspend fun saveConstructorStandingsToCache(
+        year: String,
+        standings: List<ConstructorStanding>,
+    ) {
         saveConstructorStandingsCallCount++
         cachedConstructorStandings[year] = standings
     }

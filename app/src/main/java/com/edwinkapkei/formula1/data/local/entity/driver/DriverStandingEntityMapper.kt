@@ -11,19 +11,20 @@ fun DriverStanding.toEntity(season: String): DriverStandingEntity {
         givenName = driver.givenName,
         points = points,
         position = position,
-        positionText = positionText
+        positionText = positionText,
     )
 }
 
 fun DriverStandingEntity.toDomain(): DriverStanding {
     return DriverStanding(
-        driver = Driver(
-            driverId = driverId,
-            familyName = familyName,
-            givenName = givenName
-        ),
+        driver =
+            Driver(
+                driverId = driverId,
+                familyName = familyName,
+                givenName = givenName,
+            ),
         points = points,
         position = position,
-        positionText = positionText
+        positionText = positionText,
     )
 }

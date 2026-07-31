@@ -8,19 +8,23 @@ import org.junit.Test
 
 class GetCurrentConstructorsUseCaseTest {
     private val repository = FakeMainRepository()
-    private val useCase = GetCurrentConstructorsUseCase(repository, GetCurrentTeamCarPhotosUseCase(repository))
+    private val useCase =
+        GetCurrentConstructorsUseCase(repository, GetCurrentTeamCarPhotosUseCase(repository))
     private val year = CustomDateFormatter.getCurrentYear()
 
     @Test
     fun `network success writes standings to cache and returns them`() = runTest {
-        val standings = listOf(sampleConstructorStanding("red_bull"), sampleConstructorStanding("mclaren"))
-        repository.constructorsResultByYear[year] = RequestState.Success(sampleConstructorsResponse(standings))
+        val standings =
+            listOf(sampleConstructorStanding("red_bull"), sampleConstructorStanding("mclaren"))
+        repository.constructorsResultByYear[year] =
+            RequestState.Success(sampleConstructorsResponse(standings))
 
         val result = useCase.execute(year)
 
         assertThat(result).isInstanceOf(RequestState.Success::class.java)
         val teams = (result as RequestState.Success).data
-        assertThat(teams.map { it.constructorStanding.constructor.constructorId }).containsExactly("red_bull", "mclaren")
+        assertThat(teams.map { it.constructorStanding.constructor.constructorId })
+            .containsExactly("red_bull", "mclaren")
         assertThat(repository.saveConstructorStandingsCallCount).isEqualTo(1)
         assertThat(repository.cachedConstructorStandings[year]).isEqualTo(standings)
     }
@@ -35,16 +39,19 @@ class GetCurrentConstructorsUseCaseTest {
 
         assertThat(result).isInstanceOf(RequestState.Error::class.java)
         val error = result as RequestState.Error
-        assertThat(error.data?.map { it.constructorStanding.constructor.constructorId }).containsExactly("red_bull")
+        assertThat(error.data?.map { it.constructorStanding.constructor.constructorId })
+            .containsExactly("red_bull")
     }
 
     @Test
-    fun `network failure with no cache surfaces the failure instead of an empty success`() = runTest {
-        repository.constructorsResultByYear[year] = RequestState.Error(0, "No internet connection")
+    fun `network failure with no cache surfaces the failure instead of an empty success`() =
+        runTest {
+            repository.constructorsResultByYear[year] =
+                RequestState.Error(0, "No internet connection")
 
-        val result = useCase.execute(year)
+            val result = useCase.execute(year)
 
-        assertThat(result).isInstanceOf(RequestState.Error::class.java)
-        assertThat((result as RequestState.Error).data).isNull()
-    }
+            assertThat(result).isInstanceOf(RequestState.Error::class.java)
+            assertThat((result as RequestState.Error).data).isNull()
+        }
 }

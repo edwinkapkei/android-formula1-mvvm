@@ -5,10 +5,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Driver(
-    @SerialName("driverId")
-    val driverId: String,
-    @SerialName("familyName")
-    val familyName: String,
-    @SerialName("givenName")
-    val givenName: String
+    @SerialName("driverId") val driverId: String,
+    @SerialName("familyName") val familyName: String,
+    @SerialName("givenName") val givenName: String,
 )

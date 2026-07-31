@@ -5,8 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Sprint(
-    @SerialName("date")
-    val date: String,
-    @SerialName("time")
-    val time: String
+    @SerialName("date") val date: String,
+    @SerialName("time") val time: String,
 )

@@ -5,8 +5,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class MRData(
-    @SerialName("StandingsTable")
-    val standingsTable: StandingsTable? = null,
-    @SerialName("DriverTable")
-    val driverTable: DriverTable? = null
+    @SerialName("StandingsTable") val standingsTable: StandingsTable? = null,
+    @SerialName("DriverTable") val driverTable: DriverTable? = null,
 )

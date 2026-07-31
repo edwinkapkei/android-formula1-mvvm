@@ -12,11 +12,9 @@ interface ScheduleDao {
     @Query("SELECT * FROM races WHERE season = :season ORDER BY CAST(round AS INTEGER) ASC")
     suspend fun getForSeason(season: String): List<RaceEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(races: List<RaceEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertAll(races: List<RaceEntity>)
 
-    @Query("DELETE FROM races WHERE season = :season")
-    suspend fun deleteForSeason(season: String)
+    @Query("DELETE FROM races WHERE season = :season") suspend fun deleteForSeason(season: String)
 
     @Transaction
     suspend fun replaceForSeason(season: String, races: List<RaceEntity>) {

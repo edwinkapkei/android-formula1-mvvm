@@ -6,9 +6,7 @@ import com.edwinkapkei.formula1.data.model.driver.DriversResponse
 import com.edwinkapkei.formula1.data.model.schedule.ScheduleResponse
 import com.edwinkapkei.formula1.data.repository.dataSource.F1RemoteDataSource
 
-class F1RemoteDataSourceImpl(
-    private val f1APIService: F1APIService
-) : F1RemoteDataSource {
+class F1RemoteDataSourceImpl(private val f1APIService: F1APIService) : F1RemoteDataSource {
     override suspend fun getCurrentSchedule(year: String): ScheduleResponse {
         return f1APIService.getCurrentSchedule(year)
     }

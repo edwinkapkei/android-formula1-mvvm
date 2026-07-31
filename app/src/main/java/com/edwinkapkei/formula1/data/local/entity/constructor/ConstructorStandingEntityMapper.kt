@@ -10,18 +10,19 @@ fun ConstructorStanding.toEntity(season: String): ConstructorStandingEntity {
         name = constructor.name,
         points = points,
         position = position,
-        positionText = positionText
+        positionText = positionText,
     )
 }
 
 fun ConstructorStandingEntity.toDomain(): ConstructorStanding {
     return ConstructorStanding(
-        constructor = Constructor(
-            constructorId = constructorId,
-            name = name
-        ),
+        constructor =
+            Constructor(
+                constructorId = constructorId,
+                name = name,
+            ),
         points = points,
         position = position,
-        positionText = positionText
+        positionText = positionText,
     )
 }

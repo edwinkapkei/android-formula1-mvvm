@@ -20,9 +20,13 @@ class ConstructorDaoTest {
 
     @Before
     fun setup() {
-        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
-            .allowMainThreadQueries()
-            .build()
+        db =
+            Room.inMemoryDatabaseBuilder(
+                    ApplicationProvider.getApplicationContext(),
+                    AppDatabase::class.java,
+                )
+                .allowMainThreadQueries()
+                .build()
     }
 
     @After
@@ -30,22 +34,28 @@ class ConstructorDaoTest {
         db.close()
     }
 
-    private fun sampleStanding(constructorId: String, position: String) = ConstructorStanding(
-        constructor = Constructor(constructorId = constructorId, name = "Team"),
-        points = "10",
-        position = position,
-        positionText = position
-    )
+    private fun sampleStanding(constructorId: String, position: String) =
+        ConstructorStanding(
+            constructor = Constructor(constructorId = constructorId, name = "Team"),
+            points = "10",
+            position = position,
+            positionText = position,
+        )
 
     @Test
     fun replaceForSeason_removes_a_constructor_who_no_longer_appears() = runTest {
         val dao = db.constructorDao()
         dao.replaceForSeason(
             "2025",
-            listOf(sampleStanding("red_bull", "1"), sampleStanding("rb", "2")).map { it.toEntity("2025") }
+            listOf(sampleStanding("red_bull", "1"), sampleStanding("rb", "2")).map {
+                it.toEntity("2025")
+            },
         )
 
-        dao.replaceForSeason("2025", listOf(sampleStanding("red_bull", "1")).map { it.toEntity("2025") })
+        dao.replaceForSeason(
+            "2025",
+            listOf(sampleStanding("red_bull", "1")).map { it.toEntity("2025") },
+        )
 
         val stored = dao.getForSeason("2025")
         assertThat(stored.map { it.constructorId }).containsExactly("red_bull")

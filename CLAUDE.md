@@ -56,8 +56,9 @@ utilities/    CustomDateFormatter (all date/time parsing & formatting — always
 - **Networking**: Ktor client + kotlinx.serialization, not Retrofit.
 - **Images**: Coil3 (`coil3.compose.AsyncImage`), not Coil2 or Glide.
 - **Logging**: Timber.
-- **Formatting**: ktlint (`org.jlleitschuh.gradle.ktlint` plugin) — run `./gradlew ktlintCheck` /
-  `./gradlew ktlintFormat`.
+- **Formatting**: Spotless with ktfmt, kotlinlang style (`com.diffplug.spotless` plugin) — run
+  `./gradlew spotlessCheck` / `./gradlew spotlessApply`. (Migrated off ktlint due to
+  [pinterest/ktlint#2703](https://github.com/pinterest/ktlint/issues/2703).)
 - **SDK/JVM**: minSdk 24, target/compileSdk 36, JVM 21, core library desugaring enabled.
 - **Testing**: JUnit4 + Google Truth. `domain/fakeusecase/` fakes back both `src/test` and
   Compose `@Preview`s so neither needs live network access.

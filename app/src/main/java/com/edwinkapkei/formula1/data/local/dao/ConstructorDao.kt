@@ -9,7 +9,9 @@ import com.edwinkapkei.formula1.data.local.entity.constructor.ConstructorStandin
 
 @Dao
 interface ConstructorDao {
-    @Query("SELECT * FROM constructor_standings WHERE season = :season ORDER BY CAST(position AS INTEGER) ASC")
+    @Query(
+        "SELECT * FROM constructor_standings WHERE season = :season ORDER BY CAST(position AS INTEGER) ASC"
+    )
     suspend fun getForSeason(season: String): List<ConstructorStandingEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

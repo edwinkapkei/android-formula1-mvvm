@@ -7,7 +7,8 @@ import org.junit.Test
 
 class GetCurrentDriversUseCaseTest {
     private val repository = FakeMainRepository()
-    private val useCase = GetCurrentDriversUseCase(repository, GetCurrentDriverPhotosUseCase(repository))
+    private val useCase =
+        GetCurrentDriversUseCase(repository, GetCurrentDriverPhotosUseCase(repository))
 
     @Test
     fun `network success writes standings to cache and returns them`() = runTest {
@@ -18,7 +19,8 @@ class GetCurrentDriversUseCaseTest {
 
         assertThat(result).isInstanceOf(RequestState.Success::class.java)
         val drivers = (result as RequestState.Success).data
-        assertThat(drivers.map { it.driverStanding.driver.driverId }).containsExactly("verstappen", "norris")
+        assertThat(drivers.map { it.driverStanding.driver.driverId })
+            .containsExactly("verstappen", "norris")
         assertThat(repository.saveDriverStandingsCallCount).isEqualTo(1)
         assertThat(repository.cachedDriverStandings["2025"]).isEqualTo(standings)
     }
@@ -33,16 +35,18 @@ class GetCurrentDriversUseCaseTest {
 
         assertThat(result).isInstanceOf(RequestState.Error::class.java)
         val error = result as RequestState.Error
-        assertThat(error.data?.map { it.driverStanding.driver.driverId }).containsExactly("verstappen")
+        assertThat(error.data?.map { it.driverStanding.driver.driverId })
+            .containsExactly("verstappen")
     }
 
     @Test
-    fun `network failure with no cache surfaces the failure instead of an empty success`() = runTest {
-        repository.driversResult = RequestState.Error(0, "No internet connection")
+    fun `network failure with no cache surfaces the failure instead of an empty success`() =
+        runTest {
+            repository.driversResult = RequestState.Error(0, "No internet connection")
 
-        val result = useCase.execute("2025")
+            val result = useCase.execute("2025")
 
-        assertThat(result).isInstanceOf(RequestState.Error::class.java)
-        assertThat((result as RequestState.Error).data).isNull()
-    }
+            assertThat(result).isInstanceOf(RequestState.Error::class.java)
+            assertThat((result as RequestState.Error).data).isNull()
+        }
 }

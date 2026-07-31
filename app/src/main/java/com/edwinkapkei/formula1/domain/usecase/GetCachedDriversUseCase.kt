@@ -5,7 +5,7 @@ import com.edwinkapkei.formula1.domain.repository.MainRepository
 
 class GetCachedDriversUseCase(
     private val mainRepository: MainRepository,
-    private val driverPhotosUseCase: GetCurrentDriverPhotosUseCase
+    private val driverPhotosUseCase: GetCurrentDriverPhotosUseCase,
 ) {
     suspend fun execute(year: String): List<DriverAndImage> {
         val driverPhotos = driverPhotosUseCase.execute()

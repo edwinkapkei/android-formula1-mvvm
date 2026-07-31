@@ -36,7 +36,7 @@ class MyApp : Application() {
                 useCaseModule,
                 scheduleViewModelModule,
                 driversViewModelModule,
-                teamsViewModelModule
+                teamsViewModelModule,
             )
         }
     }

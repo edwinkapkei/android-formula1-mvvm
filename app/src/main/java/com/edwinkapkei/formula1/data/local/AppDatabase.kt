@@ -12,7 +12,7 @@ import com.edwinkapkei.formula1.data.local.entity.schedule.RaceEntity
 @Database(
     entities = [RaceEntity::class, DriverStandingEntity::class, ConstructorStandingEntity::class],
     version = 1,
-    exportSchema = false
+    exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun scheduleDao(): ScheduleDao

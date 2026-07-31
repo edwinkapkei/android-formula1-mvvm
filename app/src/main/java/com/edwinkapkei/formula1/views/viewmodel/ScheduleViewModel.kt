@@ -18,7 +18,7 @@ import org.koin.dsl.module
 
 class ScheduleViewModel(
     private val getCurrentScheduleUseCase: GetCurrentScheduleUseCase,
-    private val getCachedScheduleUseCase: GetCachedScheduleUseCase
+    private val getCachedScheduleUseCase: GetCachedScheduleUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UiState())
@@ -39,23 +39,32 @@ class ScheduleViewModel(
                 when (val apiResult = getCurrentScheduleUseCase.execute(year)) {
                     is RequestState.Success -> {
                         _uiState.update { currentState ->
-                            currentState.copy(isLoading = false, races = apiResult.data, isOffline = false)
+                            currentState.copy(
+                                isLoading = false,
+                                races = apiResult.data,
+                                isOffline = false,
+                            )
                         }
                     }
 
                     is RequestState.Error -> {
                         if (apiResult.data != null) {
                             _uiState.update { currentState ->
-                                currentState.copy(isLoading = false, races = apiResult.data, isOffline = true)
+                                currentState.copy(
+                                    isLoading = false,
+                                    races = apiResult.data,
+                                    isOffline = true,
+                                )
                             }
                         } else {
                             _uiState.update { currentState ->
                                 currentState.copy(
                                     isLoading = false,
-                                    error = ErrorProcessing.getErrorMessage(
-                                        apiResult.code,
-                                        apiResult.message
-                                    )
+                                    error =
+                                        ErrorProcessing.getErrorMessage(
+                                            apiResult.code,
+                                            apiResult.message,
+                                        ),
                                 )
                             }
                         }
@@ -65,7 +74,7 @@ class ScheduleViewModel(
                         _uiState.update { currentState ->
                             currentState.copy(
                                 isLoading = false,
-                                error = apiResult.e.message
+                                error = apiResult.e.message,
                             )
                         }
                     }
@@ -87,7 +96,7 @@ class ScheduleViewModel(
         val isLoading: Boolean = false,
         val races: List<Race> = emptyList(),
         val error: String? = null,
-        val isOffline: Boolean = false
+        val isOffline: Boolean = false,
     )
 }
 
