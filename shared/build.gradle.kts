@@ -27,6 +27,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.kermit)
 
             implementation(libs.androidx.lifecycle.viewmodel)
 
