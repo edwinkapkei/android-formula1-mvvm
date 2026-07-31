@@ -60,6 +60,7 @@ import com.edwinkapkei.formula1.utilities.CustomDateFormatter
 import com.edwinkapkei.formula1.utilities.CustomDateFormatter.getCurrentYear
 import com.edwinkapkei.formula1.views.common.ErrorDialog
 import com.edwinkapkei.formula1.views.common.LoadingScreen
+import com.edwinkapkei.formula1.views.common.OfflineBanner
 import com.edwinkapkei.formula1.views.theme.Formula1Theme
 import com.edwinkapkei.formula1.views.viewmodel.ScheduleViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -196,15 +197,23 @@ fun ScheduleScreen(
         viewModel.getCurrentSchedule(getCurrentYear())
     }
 
-    PullToRefreshBox(
-        isRefreshing = uiState.isLoading && uiState.races.isNotEmpty(),
-        onRefresh = { viewModel.getCurrentSchedule(getCurrentYear()) },
-        modifier = Modifier.fillMaxSize()
-    ) {
-        if (uiState.isLoading && uiState.races.isEmpty()) {
-            LoadingScreen()
-        } else {
-            ScheduleList(uiState.races)
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (uiState.isOffline && uiState.races.isNotEmpty()) {
+            OfflineBanner(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
+
+        PullToRefreshBox(
+            isRefreshing = uiState.isLoading && uiState.races.isNotEmpty(),
+            onRefresh = { viewModel.getCurrentSchedule(getCurrentYear()) },
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f)
+        ) {
+            if (uiState.isLoading && uiState.races.isEmpty()) {
+                LoadingScreen()
+            } else {
+                ScheduleList(uiState.races)
+            }
         }
     }
 

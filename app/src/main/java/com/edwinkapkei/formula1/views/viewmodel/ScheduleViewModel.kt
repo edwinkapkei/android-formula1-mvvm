@@ -3,6 +3,7 @@ package com.edwinkapkei.formula1.views.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.edwinkapkei.formula1.data.model.schedule.Race
+import com.edwinkapkei.formula1.domain.usecase.GetCachedScheduleUseCase
 import com.edwinkapkei.formula1.domain.usecase.GetCurrentScheduleUseCase
 import com.edwinkapkei.formula1.utilities.ErrorProcessing
 import com.edwinkapkei.formula1.utilities.RequestState
@@ -16,7 +17,8 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 class ScheduleViewModel(
-    private val getCurrentScheduleUseCase: GetCurrentScheduleUseCase
+    private val getCurrentScheduleUseCase: GetCurrentScheduleUseCase,
+    private val getCachedScheduleUseCase: GetCachedScheduleUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UiState())
@@ -24,32 +26,38 @@ class ScheduleViewModel(
 
     fun getCurrentSchedule(year: String) =
         viewModelScope.launch(Dispatchers.IO) {
+            val cachedRaces = getCachedScheduleUseCase.execute(year)
+            if (cachedRaces.isNotEmpty()) {
+                _uiState.update { currentState ->
+                    currentState.copy(races = cachedRaces)
+                }
+            }
             _uiState.update { currentState ->
                 currentState.copy(isLoading = true)
             }
             try {
                 when (val apiResult = getCurrentScheduleUseCase.execute(year)) {
                     is RequestState.Success -> {
-                        if (apiResult.data?.mRData?.raceTable?.races != null) {
-                            _uiState.update { currentState ->
-                                currentState.copy(isLoading = false, races = apiResult.data.mRData.raceTable.races)
-                            }
-                        } else {
-                            _uiState.update { currentState ->
-                                currentState.copy(isLoading = false, error = "No data found")
-                            }
+                        _uiState.update { currentState ->
+                            currentState.copy(isLoading = false, races = apiResult.data, isOffline = false)
                         }
                     }
 
                     is RequestState.Error -> {
-                        _uiState.update { currentState ->
-                            currentState.copy(
-                                isLoading = false,
-                                error = ErrorProcessing.getErrorMessage(
-                                    apiResult.code,
-                                    apiResult.message
+                        if (apiResult.data != null) {
+                            _uiState.update { currentState ->
+                                currentState.copy(isLoading = false, races = apiResult.data, isOffline = true)
+                            }
+                        } else {
+                            _uiState.update { currentState ->
+                                currentState.copy(
+                                    isLoading = false,
+                                    error = ErrorProcessing.getErrorMessage(
+                                        apiResult.code,
+                                        apiResult.message
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
 
@@ -58,15 +66,6 @@ class ScheduleViewModel(
                             currentState.copy(
                                 isLoading = false,
                                 error = apiResult.e.message
-                            )
-                        }
-                    }
-
-                    else -> {
-                        _uiState.update { currentState ->
-                            currentState.copy(
-                                isLoading = false,
-                                error = "Something went wrong"
                             )
                         }
                     }
@@ -87,7 +86,8 @@ class ScheduleViewModel(
     data class UiState(
         val isLoading: Boolean = false,
         val races: List<Race> = emptyList(),
-        val error: String? = null
+        val error: String? = null,
+        val isOffline: Boolean = false
     )
 }
 

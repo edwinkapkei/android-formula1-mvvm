@@ -3,6 +3,7 @@ package com.edwinkapkei.formula1.views.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.edwinkapkei.formula1.data.model.constructor.ConstructorAndTeamCarImage
+import com.edwinkapkei.formula1.domain.usecase.GetCachedConstructorsUseCase
 import com.edwinkapkei.formula1.domain.usecase.GetCurrentConstructorsUseCase
 import com.edwinkapkei.formula1.utilities.ErrorProcessing
 import com.edwinkapkei.formula1.utilities.RequestState
@@ -16,7 +17,8 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 class TeamsViewModel(
-    private val getCurrentConstructorsUseCase: GetCurrentConstructorsUseCase
+    private val getCurrentConstructorsUseCase: GetCurrentConstructorsUseCase,
+    private val getCachedConstructorsUseCase: GetCachedConstructorsUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UiState())
@@ -24,6 +26,12 @@ class TeamsViewModel(
 
     fun getCurrentTeams(year: String) =
         viewModelScope.launch(Dispatchers.IO) {
+            val cachedTeams = getCachedConstructorsUseCase.execute(year)
+            if (cachedTeams.isNotEmpty()) {
+                _uiState.update { currentState ->
+                    currentState.copy(teams = cachedTeams)
+                }
+            }
             _uiState.update { currentState ->
                 currentState.copy(isLoading = true)
             }
@@ -31,19 +39,25 @@ class TeamsViewModel(
                 when (val apiResult = getCurrentConstructorsUseCase.execute(year)) {
                     is RequestState.Success -> {
                         _uiState.update { currentState ->
-                            currentState.copy(isLoading = false, teams = apiResult.data)
+                            currentState.copy(isLoading = false, teams = apiResult.data, isOffline = false)
                         }
                     }
 
                     is RequestState.Error -> {
-                        _uiState.update { currentState ->
-                            currentState.copy(
-                                isLoading = false,
-                                error = ErrorProcessing.getErrorMessage(
-                                    apiResult.code,
-                                    apiResult.message
+                        if (apiResult.data != null) {
+                            _uiState.update { currentState ->
+                                currentState.copy(isLoading = false, teams = apiResult.data, isOffline = true)
+                            }
+                        } else {
+                            _uiState.update { currentState ->
+                                currentState.copy(
+                                    isLoading = false,
+                                    error = ErrorProcessing.getErrorMessage(
+                                        apiResult.code,
+                                        apiResult.message
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
 
@@ -52,15 +66,6 @@ class TeamsViewModel(
                             currentState.copy(
                                 isLoading = false,
                                 error = apiResult.e.message
-                            )
-                        }
-                    }
-
-                    else -> {
-                        _uiState.update { currentState ->
-                            currentState.copy(
-                                isLoading = false,
-                                error = "Something went wrong"
                             )
                         }
                     }
@@ -81,7 +86,8 @@ class TeamsViewModel(
     data class UiState(
         val isLoading: Boolean = false,
         val teams: List<ConstructorAndTeamCarImage> = emptyList(),
-        val error: String? = null
+        val error: String? = null,
+        val isOffline: Boolean = false
     )
 }
 

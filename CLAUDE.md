@@ -77,11 +77,13 @@ nullable — null means "just a normal gap") is what lets the list render a conn
 the same chain-length logic handles it — only the triple-header label branch would need
 adjusting.
 
-## Known environment gotcha
+## Gradle / JDK toolchain
 
 `gradle/gradle-daemon-jvm.properties` pins the Gradle daemon to a JetBrains-vendor JDK 21
-toolchain. On machines without Android Studio's bundled JBR installed (and without network access
-for Gradle's toolchain auto-provisioning), `./gradlew` build/compile tasks fail with "Unable to
-download toolchain matching the requirements". This is unrelated to app code correctness — verify
-Kotlin changes via the IDE's language server / `mcp__ide__getDiagnostics` when a full Gradle build
-isn't available, and note the limitation rather than treating it as a code bug.
+toolchain. On this dev machine that's satisfied by the JBR install at
+`C:\Users\<user>\.jdks\jbr-21.0.11`, which Gradle auto-detects — `./gradlew` works normally,
+including KSP/Room codegen. If `./gradlew` ever fails with "Unable to download toolchain matching
+the requirements" on a machine without a matching local JDK 21 install (e.g. no Android Studio
+JBR and no network for auto-provisioning), that's the toolchain resolution failing, not an app
+code issue — verify Kotlin changes via the IDE's language server / `mcp__ide__getDiagnostics` in
+that case instead.

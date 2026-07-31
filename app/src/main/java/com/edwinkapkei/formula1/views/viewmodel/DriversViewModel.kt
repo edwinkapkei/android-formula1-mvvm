@@ -3,6 +3,7 @@ package com.edwinkapkei.formula1.views.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.edwinkapkei.formula1.data.model.driver.DriverAndImage
+import com.edwinkapkei.formula1.domain.usecase.GetCachedDriversUseCase
 import com.edwinkapkei.formula1.domain.usecase.GetCurrentDriversUseCase
 import com.edwinkapkei.formula1.utilities.ErrorProcessing
 import com.edwinkapkei.formula1.utilities.RequestState
@@ -16,7 +17,8 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 class DriversViewModel(
-    private val getCurrentDriversUseCase: GetCurrentDriversUseCase
+    private val getCurrentDriversUseCase: GetCurrentDriversUseCase,
+    private val getCachedDriversUseCase: GetCachedDriversUseCase
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UiState())
@@ -24,6 +26,12 @@ class DriversViewModel(
 
     fun getCurrentDrivers(year: String) =
         viewModelScope.launch(Dispatchers.IO) {
+            val cachedDrivers = getCachedDriversUseCase.execute(year)
+            if (cachedDrivers.isNotEmpty()) {
+                _uiState.update { currentState ->
+                    currentState.copy(drivers = cachedDrivers)
+                }
+            }
             _uiState.update { currentState ->
                 currentState.copy(isLoading = true)
             }
@@ -31,19 +39,25 @@ class DriversViewModel(
                 when (val apiResult = getCurrentDriversUseCase.execute(year)) {
                     is RequestState.Success -> {
                         _uiState.update { currentState ->
-                            currentState.copy(isLoading = false, drivers = apiResult.data)
+                            currentState.copy(isLoading = false, drivers = apiResult.data, isOffline = false)
                         }
                     }
 
                     is RequestState.Error -> {
-                        _uiState.update { currentState ->
-                            currentState.copy(
-                                isLoading = false,
-                                error = ErrorProcessing.getErrorMessage(
-                                    apiResult.code,
-                                    apiResult.message
+                        if (apiResult.data != null) {
+                            _uiState.update { currentState ->
+                                currentState.copy(isLoading = false, drivers = apiResult.data, isOffline = true)
+                            }
+                        } else {
+                            _uiState.update { currentState ->
+                                currentState.copy(
+                                    isLoading = false,
+                                    error = ErrorProcessing.getErrorMessage(
+                                        apiResult.code,
+                                        apiResult.message
+                                    )
                                 )
-                            )
+                            }
                         }
                     }
 
@@ -52,15 +66,6 @@ class DriversViewModel(
                             currentState.copy(
                                 isLoading = false,
                                 error = apiResult.e.message
-                            )
-                        }
-                    }
-
-                    else -> {
-                        _uiState.update { currentState ->
-                            currentState.copy(
-                                isLoading = false,
-                                error = "Something went wrong"
                             )
                         }
                     }
@@ -81,7 +86,8 @@ class DriversViewModel(
     data class UiState(
         val isLoading: Boolean = false,
         val drivers: List<DriverAndImage> = emptyList(),
-        val error: String? = null
+        val error: String? = null,
+        val isOffline: Boolean = false
     )
 }
 

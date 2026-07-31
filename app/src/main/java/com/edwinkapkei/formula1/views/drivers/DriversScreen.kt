@@ -47,6 +47,7 @@ import com.edwinkapkei.formula1.data.model.driver.DriverStanding
 import com.edwinkapkei.formula1.utilities.CustomDateFormatter.getCurrentYear
 import com.edwinkapkei.formula1.views.common.ErrorDialog
 import com.edwinkapkei.formula1.views.common.LoadingScreen
+import com.edwinkapkei.formula1.views.common.OfflineBanner
 import com.edwinkapkei.formula1.views.theme.Formula1Theme
 import com.edwinkapkei.formula1.views.viewmodel.DriversViewModel
 import org.koin.compose.viewmodel.koinViewModel
@@ -62,15 +63,23 @@ fun DriversScreen(
         viewModel.getCurrentDrivers(getCurrentYear())
     }
 
-    PullToRefreshBox(
-        isRefreshing = uiState.isLoading && uiState.drivers.isNotEmpty(),
-        onRefresh = { viewModel.getCurrentDrivers(getCurrentYear()) },
-        modifier = Modifier.fillMaxSize()
-    ) {
-        if (uiState.isLoading && uiState.drivers.isEmpty()) {
-            LoadingScreen()
-        } else {
-            DriversList(uiState.drivers)
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (uiState.isOffline && uiState.drivers.isNotEmpty()) {
+            OfflineBanner(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        }
+
+        PullToRefreshBox(
+            isRefreshing = uiState.isLoading && uiState.drivers.isNotEmpty(),
+            onRefresh = { viewModel.getCurrentDrivers(getCurrentYear()) },
+            modifier = Modifier
+                .fillMaxSize()
+                .weight(1f)
+        ) {
+            if (uiState.isLoading && uiState.drivers.isEmpty()) {
+                LoadingScreen()
+            } else {
+                DriversList(uiState.drivers)
+            }
         }
     }
 

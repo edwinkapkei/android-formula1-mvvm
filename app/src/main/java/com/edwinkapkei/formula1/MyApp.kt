@@ -1,6 +1,8 @@
 package com.edwinkapkei.formula1
 
 import android.app.Application
+import com.edwinkapkei.formula1.di.databaseModule
+import com.edwinkapkei.formula1.di.localDataSourceModule
 import com.edwinkapkei.formula1.di.networkModule
 import com.edwinkapkei.formula1.di.remoteDataSourceModule
 import com.edwinkapkei.formula1.di.repositoryModule
@@ -28,6 +30,8 @@ class MyApp : Application() {
             modules(
                 networkModule,
                 remoteDataSourceModule,
+                databaseModule,
+                localDataSourceModule,
                 repositoryModule,
                 useCaseModule,
                 scheduleViewModelModule,
