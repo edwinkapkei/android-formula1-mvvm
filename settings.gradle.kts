@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Track Limits"
 include(":app")
+include(":shared")
