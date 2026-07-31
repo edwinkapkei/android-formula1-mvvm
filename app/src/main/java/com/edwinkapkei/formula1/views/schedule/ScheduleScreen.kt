@@ -1,6 +1,9 @@
 package com.edwinkapkei.formula1.views.schedule
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,8 +48,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.edwinkapkei.formula1.data.model.schedule.Circuit
@@ -225,19 +231,63 @@ fun ScheduleScreen(
     }
 }
 
+/**
+ * [LazyListState.animateScrollToItem] only genuinely animates the last short stretch of a long
+ * scroll — for distant targets it snaps most of the way there first (Compose avoids measuring
+ * every skipped item) and the jump reads as a snap rather than a scroll. Chaining several
+ * [LazyListState.animateScrollToItem] hops avoids the snap but each hop decelerates to a full
+ * stop before the next starts, which reads as stutter rather than one motion.
+ *
+ * [animateScrollBy] is pixel-based rather than item-based, so it animates every frame of the
+ * scroll continuously regardless of distance (the same primitive a real fling uses). It needs a
+ * target distance in pixels up front, which [entries] doesn't give directly — item heights vary
+ * (race cards vs. connector rows) — so the distance is estimated from the actual measured height
+ * of whichever race/connector rows are currently on screen, applied per entry type across the
+ * whole hop.
+ */
+private suspend fun LazyListState.smoothScrollToItem(
+    targetIndex: Int,
+    entries: List<ScheduleEntry>,
+    density: Density
+) {
+    val from = firstVisibleItemIndex
+    if (from == targetIndex) return
+
+    val visible = layoutInfo.visibleItemsInfo
+    val raceHeightPx = visible.firstOrNull { entries.getOrNull(it.index) is ScheduleEntry.RaceEntry }
+        ?.size?.toFloat() ?: with(density) { 150.dp.toPx() }
+    val connectorHeightPx = visible.firstOrNull { entries.getOrNull(it.index) is ScheduleEntry.ConnectorEntry }
+        ?.size?.toFloat() ?: with(density) { 32.dp.toPx() }
+    val spacingPx = with(density) { 16.dp.toPx() }
+
+    val ascending = targetIndex > from
+    val range = if (ascending) from until targetIndex else targetIndex until from
+    val distancePx = range.sumOf { index ->
+        val itemHeight = if (entries.getOrNull(index) is ScheduleEntry.ConnectorEntry) connectorHeightPx else raceHeightPx
+        (itemHeight + spacingPx).toDouble()
+    }.toFloat() - firstVisibleItemScrollOffset
+
+    val durationMillis = (distancePx / 3f).toInt().coerceIn(400, 1600)
+    animateScrollBy(
+        value = if (ascending) distancePx else -distancePx,
+        animationSpec = tween(durationMillis = durationMillis, easing = FastOutSlowInEasing)
+    )
+}
+
 @Composable
 fun ScheduleList(races: List<Race>) {
     val entries = remember(races) { buildScheduleEntries(races) }
     val listState = rememberLazyListState()
     var hasScrolledToNextRace by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
 
     LaunchedEffect(entries) {
-        if (!hasScrolledToNextRace) {
+        if (!hasScrolledToNextRace && entries.isNotEmpty()) {
             val nextRaceIndex = entries.indexOfFirst {
                 it is ScheduleEntry.RaceEntry && !CustomDateFormatter.isRaceCompleted(it.race.date, it.race.time)
             }
             if (nextRaceIndex >= 0) {
-                listState.scrollToItem(nextRaceIndex)
+                listState.smoothScrollToItem(nextRaceIndex, entries, density)
             }
             hasScrolledToNextRace = true
         }
