@@ -3,6 +3,7 @@ plugins {
     id("com.android.kotlin.multiplatform.library")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.spotless)
     alias(libs.plugins.ksp)
 }
@@ -45,6 +46,17 @@ kotlin {
 
             implementation(libs.koin.core.coroutines)
             implementation(libs.koin.compose.viewmodel)
+
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(compose.materialIconsExtended)
+            implementation(compose.runtime)
+            implementation(compose.ui)
+            implementation(compose.components.resources)
+            implementation(compose.preview)
+
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor3)
         }
 
         androidMain.dependencies {
@@ -54,18 +66,9 @@ kotlin {
             implementation(libs.androidx.lifecycle.common.java8)
             implementation(libs.androidx.activity.compose)
 
-            implementation(libs.androidx.compose.ui)
-            implementation(libs.androidx.compose.ui.graphics)
-            implementation(libs.androidx.compose.ui.tooling.preview)
-            implementation(libs.androidx.compose.material3)
-            implementation(libs.androidx.compose.material.icons.extended)
-
             implementation(libs.androidx.navigation.compose)
 
             implementation(libs.ktor.client.android)
-
-            implementation(libs.coil.compose)
-            implementation(libs.coil.network.ktor3)
 
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
@@ -106,9 +109,12 @@ spotless {
     }
 }
 
+compose.resources {
+    packageOfResClass = "com.edwinkapkei.formula1.resources"
+}
+
 dependencies {
     add("commonMainImplementation", platform(libs.koin.bom))
-    add("androidMainImplementation", platform(libs.androidx.compose.bom))
     add("androidMainImplementation", platform(libs.koin.bom))
     add("androidDeviceTestImplementation", platform(libs.androidx.compose.bom))
     add("kspAndroid", libs.androidx.room.compiler)

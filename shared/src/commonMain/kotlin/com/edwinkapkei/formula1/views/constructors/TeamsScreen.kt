@@ -31,23 +31,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.edwinkapkei.formula1.R
 import com.edwinkapkei.formula1.data.model.constructor.Constructor
 import com.edwinkapkei.formula1.data.model.constructor.ConstructorAndTeamCarImage
 import com.edwinkapkei.formula1.data.model.constructor.ConstructorStanding
+import com.edwinkapkei.formula1.resources.Res
+import com.edwinkapkei.formula1.resources.points
+import com.edwinkapkei.formula1.resources.steering_blue
 import com.edwinkapkei.formula1.utilities.CustomDateFormatter.getCurrentYear
 import com.edwinkapkei.formula1.views.common.ErrorDialog
 import com.edwinkapkei.formula1.views.common.LoadingScreen
 import com.edwinkapkei.formula1.views.common.OfflineBanner
 import com.edwinkapkei.formula1.views.theme.Formula1Theme
 import com.edwinkapkei.formula1.views.viewmodel.TeamsViewModel
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -175,7 +177,7 @@ fun TeamItem(rank: Int, teamAndImage: ConstructorAndTeamCarImage) {
                                     .padding(horizontal = 12.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = stringResource(R.string.points, points).uppercase(),
+                                text = stringResource(Res.string.points, points).uppercase(),
                                 style =
                                     MaterialTheme.typography.labelMedium.copy(
                                         fontWeight = FontWeight.Bold,
@@ -213,7 +215,7 @@ fun TeamItem(rank: Int, teamAndImage: ConstructorAndTeamCarImage) {
                     AsyncImage(
                         model = teamAndImage.teamCarImageUrl,
                         contentDescription = "team car image",
-                        placeholder = painterResource(R.drawable.steering_blue),
+                        placeholder = painterResource(Res.drawable.steering_blue),
                         modifier = Modifier.fillMaxSize().padding(12.dp),
                         contentScale = ContentScale.Fit,
                     )
