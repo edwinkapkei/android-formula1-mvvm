@@ -59,6 +59,9 @@ utilities/    CustomDateFormatter (all date/time parsing & formatting — always
 - **Formatting**: Spotless with ktfmt, kotlinlang style (`com.diffplug.spotless` plugin) — run
   `./gradlew spotlessCheck` / `./gradlew spotlessApply`. (Migrated off ktlint due to
   [pinterest/ktlint#2703](https://github.com/pinterest/ktlint/issues/2703).)
+- **Kotlin compilation**: AGP's built-in Kotlin support (AGP 9+) — there is no standalone
+  `org.jetbrains.kotlin.android` plugin. `kotlin.plugin.compose`, `kotlin.plugin.serialization`,
+  and KSP are still applied as separate plugins alongside it.
 - **SDK/JVM**: minSdk 24, target/compileSdk 36, JVM 21, core library desugaring enabled.
 - **Testing**: JUnit4 + Google Truth. `domain/fakeusecase/` fakes back both `src/test` and
   Compose `@Preview`s so neither needs live network access.
