@@ -13,12 +13,12 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Formula1"
+        android:theme="@style/Theme.TrackLimits"
         tools:targetApi="31">
         <activity
             android:name=".views.DashboardActivity"
             android:exported="true"
-            android:theme="@style/Theme.Formula1" >
+            android:theme="@style/Theme.TrackLimits" >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

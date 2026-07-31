@@ -38,7 +38,7 @@ views/        UI layer
                   isLoading/data/error fields, updated via _uiState.update { }. API results are
                   wrapped in utilities/RequestState (Success/Error/Exception) and mapped through
                   ErrorProcessing.getErrorMessage.
-  theme/          Color.kt, Type.kt (custom "Formula1" font family — AppFont.Formula1), Theme.kt (Formula1Theme)
+  theme/          Color.kt, Type.kt (Titillium Web font family, SIL OFL-licensed — AppFont.TitilliumWeb), Theme.kt (Formula1Theme)
   common/         Shared composables: LoadingScreen, ErrorDialog
   DashboardActivity.kt   Hosts the bottom NavigationBar + NavHost wiring the three screens
                           (DashboardRoutes enum: Schedule, Drivers, Teams). Also owns the

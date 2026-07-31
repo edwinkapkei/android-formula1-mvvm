@@ -1,5 +1,7 @@
 As a big fan of Formula1 I decided to build an app with basic information about the sport while utilising the clean architecture principles recommended by Google. 
 
+This is an unofficial, fan-made project and is not affiliated with, endorsed by, or sponsored by Formula 1, Formula One Licensing BV, Formula One World Championship Limited, or any F1 team. "Formula 1", "F1", and related marks are trademarks of their respective owners.
+
 The purpose of this project is to help me get a deeper understanding to to approaches of clean architecture. The app is written in Kotlin.
 
 This app uses the Jolpica Motor Racing API (https://github.com/jolpica/jolpica-f1) for information on races, drivers and teams. A big thank you to Jolpica developers for providing the data.

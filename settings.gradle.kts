@@ -15,5 +15,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Formula 1"
+rootProject.name = "Track Limits"
 include(":app")
