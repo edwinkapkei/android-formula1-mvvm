@@ -13,7 +13,6 @@ composeBom = "2026.06.01"
 navigationCompose = "2.9.8"
 ktor = "3.5.2"
 coil = "3.5.0"
-timber = "5.0.1"
 room = "2.8.4"
 sqliteBundled = "2.7.0"
 koinBom = "4.2.2"
@@ -64,7 +63,6 @@ ktor-client-darwin = { group = "io.ktor", name = "ktor-client-darwin", version.r
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-ktor3 = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", version.ref = "coil" }
 
-timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
 
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }

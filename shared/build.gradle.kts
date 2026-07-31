@@ -8,6 +8,10 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     android {
         namespace = "com.edwinkapkei.formula1"
         compileSdk = 37
@@ -32,8 +36,12 @@ kotlin {
             implementation(libs.androidx.lifecycle.viewmodel)
 
             implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.logging)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
 
             implementation(libs.androidx.room.runtime)
+            implementation(libs.androidx.sqlite.bundled)
 
             implementation(libs.koin.core.coroutines)
             implementation(libs.koin.compose.viewmodel)
@@ -55,19 +63,17 @@ kotlin {
             implementation(libs.androidx.navigation.compose)
 
             implementation(libs.ktor.client.android)
-            implementation(libs.ktor.client.serialization)
-            implementation(libs.ktor.client.logging)
-            implementation(libs.ktor.client.content.negotiation)
-            implementation(libs.ktor.serialization.kotlinx.json)
 
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor3)
 
-            implementation(libs.timber)
-
             implementation(libs.koin.android)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel.navigation)
+        }
+
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
         }
 
         getByName("androidHostTest").dependencies {
@@ -106,4 +112,6 @@ dependencies {
     add("androidMainImplementation", platform(libs.koin.bom))
     add("androidDeviceTestImplementation", platform(libs.androidx.compose.bom))
     add("kspAndroid", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
 }

@@ -61,8 +61,6 @@ dependencies {
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
 
-    implementation(libs.timber)
-
     coreLibraryDesugaring(libs.android.desugar.jdk.libs)
 
     debugImplementation(libs.leakcanary.android)
