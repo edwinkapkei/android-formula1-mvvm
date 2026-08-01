@@ -42,10 +42,23 @@ workflows:
             -scheme iosApp \
             -sdk iphonesimulator \
             -configuration Debug \
+            -derivedDataPath "$CM_BUILD_DIR/DerivedData" \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO
+      - name: Boot simulator, launch app, and screenshot
+        script: |
+          DEVICE_UDID=$(xcrun simctl list devices available | grep -m 1 -E "iPhone.*\(" | grep -oE '[0-9A-F-]{36}')
+          echo "Using simulator device $DEVICE_UDID"
+          xcrun simctl boot "$DEVICE_UDID"
+          xcrun simctl bootstatus "$DEVICE_UDID" -b
+          APP_PATH="$CM_BUILD_DIR/DerivedData/Build/Products/Debug-iphonesimulator/iosApp.app"
+          xcrun simctl install "$DEVICE_UDID" "$APP_PATH"
+          xcrun simctl launch "$DEVICE_UDID" com.edwinkapkei.formula1
+          sleep 8
+          xcrun simctl io "$DEVICE_UDID" screenshot "$CM_BUILD_DIR/screenshot.png"
     artifacts:
       - "**/build/reports/**"
+      - screenshot.png
     publishing:
       email:
         recipients:
