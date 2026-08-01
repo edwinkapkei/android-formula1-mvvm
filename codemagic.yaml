@@ -18,13 +18,6 @@ workflows:
     artifacts:
       - app/build/outputs/**/*.apk
       - "**/build/reports/tests/**"
-    publishing:
-      email:
-        recipients:
-          - dev.kapkei@gmail.com
-        notify:
-          success: true
-          failure: true
 
   ios-workflow:
     name: iOS Workflow
@@ -59,10 +52,3 @@ workflows:
     artifacts:
       - "**/build/reports/**"
       - screenshot.png
-    publishing:
-      email:
-        recipients:
-          - dev.kapkei@gmail.com
-        notify:
-          success: true
-          failure: true
