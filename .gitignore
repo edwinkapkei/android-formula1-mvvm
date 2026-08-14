@@ -1,24 +1,41 @@
-*.iml
+# Gradle / build output
 .gradle
-/.kotlin
-/.claude
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-*.log
+.kotlin
 /build
 /captures
 .externalNativeBuild
 .cxx
+/gradle/gradle-daemon-jvm.properties
+
+# Local machine config
 local.properties
+/.claude
+.DS_Store
+*.log
+
+# IntelliJ / Android Studio — generated or machine-specific
+*.iml
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/shelf
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
 /.idea/AndroidProjectSystem.xml
 /.idea/deploymentTargetSelector.xml
-/gradle/gradle-daemon-jvm.properties
-/.idea/runConfigurations.xml
-/.idea/deviceManager.xml
 /.idea/deploymentTargetDropDown.xml
+/.idea/deviceManager.xml
+/.idea/runConfigurations.xml
+/.idea/runConfigurations
+/.idea/artifacts
+/.idea/compiler.xml
+/.idea/gradle.xml
+/.idea/misc.xml
+/.idea/xcode.xml
+
+# Xcode — per-user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
