@@ -3,8 +3,11 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
+        // Let Compose own all inset handling. Without this, SwiftUI lays the
+        // controller out inside the safe area *and* TopAppBar/NavigationBar apply
+        // their own window insets, so the top and bottom insets get applied twice.
         ComposeView()
-            .ignoresSafeArea(.keyboard)
+            .ignoresSafeArea()
     }
 }
 
